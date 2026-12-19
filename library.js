@@ -205,7 +205,8 @@ async function reader(b,id){
   const heading=kind==='tn'?t('Translator’s note','Nota do tradutor'):t('Author’s note','Nota do autor');
   const arts=byRecord[i],e=episodes.find(x=>arts.includes(x[1]));
   arts.forEach(k=>subjectCounts[k]=(subjectCounts[k]||0)+1);
-  let textHTML=pair.map((s,j)=>s?'<div lang="'+(j?'pt-BR':'en')+'" class="column '+(pt===j||!pair[0]?'active':'')+'">'+format(s,b)+'</div>':'').join('');
+  const language=pt||!pair[0]?'pt-BR':'en';
+  let textHTML='<div lang="'+language+'" class="column">'+format(pair[pt]||pair[1],b)+'</div>';
   const foreign=!pt&&kind==='tn';
   if(foreign)textHTML='<details class="translated"'+(target===i?' open':'')+'><summary>Português · '+translator+'</summary>'+textHTML+'</details>';
   const citation=o.name+'. '+o.titles[0]+'. '+o.pub+', '+o.year+'. '+label(i)+' ['+rid+']'+(pt||!pair[0]?' · Trad. '+translator:'');
@@ -214,12 +215,12 @@ async function reader(b,id){
    (note?action(link(back[i]),'↩ '+t('Return to text','Voltar ao texto')):'')+
    (e?action(e[0]+'.html',e[2]+' →','episode-link'):'')+
    '<details><summary>'+t('Links','Ligações')+' · '+arts.length+'</summary><div>'+chips(arts)+'<div class="actions">'+copyBtn(citation,link(i))+(pg.length?action(source(b,h.vol,pg[0]),t('Original ↗','Original ↗')):'')+'</div></div></details></div>'+
-   (!pt&&kind==='pref'?'<small>Português · '+translator+'</small>':'')+'<div class="pairtext">'+textHTML+'</div></article>';
+   (!pt&&kind==='pref'?'<small>Português · '+translator+'</small>':'')+textHTML+'</article>';
  };
  const html=items.map(row).join('');
  const move=val=>cs[val]?action(link(chapters[cs[val]].start),(val<n?'← ':'')+vol(chapters[cs[val]].vol)+' · '+chapters[cs[val]].name[pt]+(val>n?' →':'')):action('#book/'+b,t('Contents','Sumário'));
- return '<div class="readbar"><div class="wrap">'+action('#book/'+b,'← '+o.short)+'<select id="chap" aria-label="'+t('Chapter','Capítulo')+'">'+options+'</select><a class="swap" href="'+(pt?'../':'pt/')+'index.html" hreflang="'+(pt?'en':'pt-BR')+'" title="'+(pt?'English':'Português')+'">'+t('PT','EN')+'</a><button id="parallel" aria-pressed="'+(stash('parallel')==='1')+'">'+t('Side by side','Lado a lado')+'</button><button data-size="-1" aria-label="'+t('Smaller text','Diminuir texto')+'">A−</button><button data-size="1" aria-label="'+t('Larger text','Aumentar texto')+'">A+</button></div></div>'+
- '<div class="wrap section reader '+(stash('parallel')==='1'?'dual':'')+'"><div class="titleblock">'+eyebrow(o.name+' · '+vol(h.vol))+'<h1>'+title+'</h1><p class="metadata">'+o.titles[pt]+' · '+o.year+'<br>'+t('Portuguese translation','Tradução')+' · '+translator+'</p>'+
+ return '<div class="readbar"><div class="wrap">'+action('#book/'+b,'← '+o.short)+'<select id="chap" aria-label="'+t('Chapter','Capítulo')+'">'+options+'</select><a class="swap" href="'+(pt?'../':'pt/')+'index.html" hreflang="'+(pt?'en':'pt-BR')+'" title="'+(pt?'English':'Português')+'">'+t('PT','EN')+'</a><button data-size="-1" aria-label="'+t('Smaller text','Diminuir texto')+'">A−</button><button data-size="1" aria-label="'+t('Larger text','Aumentar texto')+'">A+</button></div></div>'+
+ '<div class="wrap section reader"><div class="titleblock">'+eyebrow(o.name+' · '+vol(h.vol))+'<h1>'+title+'</h1><p class="metadata">'+o.titles[pt]+' · '+o.year+'<br>'+t('Portuguese translation','Tradução')+' · '+translator+'</p>'+
  '<details class="topics"><summary>'+t('Chapter index','Índice do capítulo')+'</summary>'+chips(Object.keys(subjectCounts).sort((a,b)=>subjectCounts[b]-subjectCounts[a]))+'</details></div>'+
  html+'<div class="pager">'+move(n-1)+move(n+1)+'</div><p class="desc">'+method()+'</p></div>';
 }
@@ -325,11 +326,9 @@ main.addEventListener('click',async e=>{
   const quote=el.dataset.copy+'. '+site+' · '+t('Web edition','Edição digital')+' 1.0. '+new URL(el.dataset.link,location.href).href;
   try{await navigator.clipboard.writeText(quote);flash(t('Citation copied','Citação copiada'))}catch{prompt(t('Copy citation','Copiar citação'),quote)}
  }
- if(el.id==='parallel'||el.dataset.size){
+ if(el.dataset.size){
   let ref=document.getElementById(tracking.id),y=ref.getBoundingClientRect().top;
-  if(el.id==='parallel'){
-   let flag=$('.reader').classList.toggle('dual');el.setAttribute('aria-pressed',flag);stash('parallel',flag?'1':'0');
-  }else font(Number(el.dataset.size)*2);
+  font(Number(el.dataset.size)*2);
   window.scrollBy(0,ref.getBoundingClientRect().top-y);
  }
  if(el.hash&&el.hash===location.hash&&el.hash.startsWith('#read/'))render();
