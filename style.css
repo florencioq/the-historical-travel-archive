@@ -212,3 +212,48 @@ nav{gap:.3rem}.modes a,nav a{font-size:.78rem}.hero h1{font-size:11.1vw}.hero p{
 .books button{display:block;margin:.75rem 0 0}
 .books a:hover,.note a:hover{ text-decoration:underline}
 @media(max-width:650px){.modes{justify-content:flex-start;gap:1.65rem}.notegrid{row-gap:1.5rem}}
+
+.langbar{display:flex;align-items:center;border:1px solid #c9c3b5;border-radius:6px;padding:2px;gap:1px}
+.langbar a{font:600 .78rem/1 UI;padding:.55rem .5rem;border-radius:4px;color:#595a51}
+.langbar a[aria-current]{background:var(--green);color:white}
+.langbar a:not([aria-current]):hover{color:var(--rust);background:#f2ede2}
+.bar{gap:clamp(1.1rem,2.2vw,2rem)}
+:lang(pt-BR) .hero p{max-width:42vw}
+html[lang="pt-BR"] .hamadan h1{font-size:clamp(2.8rem,4.45vw,5rem)}
+.credit{font-size:1rem!important;color:var(--green)}
+@media(max-width:1130px){
+ .bar{gap:1.05rem}.tools{gap:.6rem}nav{gap:1.1rem}nav a{font-size:.9rem}
+ .brand{font-size:1.18rem;gap:.4rem}.brand img{width:38px}
+}
+@media(max-width:1010px){
+ .bar{flex-wrap:wrap;gap:0;min-height:0;padding-top:.86rem}
+ nav{order:3;width:100%;height:50px;justify-content:space-between}
+ .langbar{margin-right:1.25rem}
+}
+@media(max-width:830px){
+ html[lang="pt-BR"] .hamadan h1{font-size:5.8vw}
+ html[lang="pt-BR"] .hero p{max-width:47vw}
+}
+@media(max-width:650px){
+ .brand{font-size:clamp(.91rem,4vw,1.15rem);gap:.3rem}
+ .brand img{width:30px}
+ .tools{gap:.25rem}
+ .langbar{order:4;margin:0 0 0 auto}
+ .langbar a{font-size:.73rem;padding:.48rem .42rem}
+ nav{width:calc(100% - 82px);gap:.38rem}
+ nav a{font-size:clamp(.73rem,3.3vw,.89rem)}
+ html[lang="pt-BR"] .hamadan h1{font-size:8.15vw}
+ html[lang="pt-BR"] .hero p{max-width:98%}
+ html[lang="pt-BR"] .modes{gap:0;justify-content:space-between}
+ html[lang="pt-BR"] .modes a{font-size:clamp(.72rem,3.32vw,.86rem)}
+ html[lang="pt-BR"] .episodes a{font-size:clamp(.69rem,3.05vw,.89rem)}
+ html[lang="pt-BR"] .hero .kicker{letter-spacing:.075em;gap:.32rem}
+}
+@media(max-width:395px){
+ .wrap.bar{width:94%}.tools .cite{padding:.45rem .5rem}
+ .brand{font-size:3.92vw}
+ .brand img{width:26px}.tools button:first-child svg{width:19px}
+ nav{width:calc(100% - 73px)}
+ .langbar a{padding:.5rem .32rem}
+}
+@media(max-width:350px){nav a{font-size:.68rem}.tools .cite{font-size:.75rem}html[lang="pt-BR"] .hero .kicker{font-size:.65rem}}
