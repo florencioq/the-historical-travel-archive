@@ -161,3 +161,39 @@ nav{height:47px}nav a{font-size:.88rem}.hero-content{min-height:252px;padding:1.
 nav{gap:.3rem}.modes a,nav a{font-size:.78rem}.hero h1{font-size:11.1vw}.hero p{max-width:98%}
 }
 @media print{header,.art,.rail,footer,dialog,.mobile-switch,.aside{display:none!important}.hero-content{min-height:auto}.picture{display:none}.pair{display:block}.witness{padding:0;border:0}.mitford{margin-top:2rem}.prose{font-size:11pt}.person{break-after:avoid}}
+
+.episodes{background:#f5f2e9;border-bottom:1px solid var(--line)}
+.episodes .wrap{display:flex;align-items:center;justify-content:center;gap:1.3rem;min-height:46px}
+.episodes a{font:550 .91rem/1.25 UI,sans-serif;display:flex;align-items:center;gap:.55rem;color:#57584f;text-decoration:none;padding:.64rem 0}
+.episodes a b{font-size:.72rem;color:#84654b;letter-spacing:.07em;border:1px solid #cfc2af;border-radius:50%;display:grid;width:25px;height:25px;place-items:center}
+.episodes a[aria-current]{color:var(--green);font-weight:700}
+.episodes a[aria-current] b{background:var(--green);border-color:var(--green);color:#fff}
+.episodes a:hover,.turn:hover{text-decoration:underline;text-underline-offset:.2em;color:var(--rust)}
+.episodes span{width:clamp(30px,5vw,84px);height:1px;background:#bdb3a1}
+.turn{border-top:1px solid var(--line);padding:1.7rem 0 2.3rem;display:block;width:88%;max-width:1250px;margin:1.3rem auto 0;font:2.05rem Display,serif;text-align:right;text-decoration:none;color:var(--green)}
+.turn span{display:block;letter-spacing:.12em;text-transform:uppercase;color:var(--rust);font:600 .76rem UI,sans-serif;margin-bottom:.45rem}
+.turn.prev{text-align:left}
+.hamadan .picture{background-image:url(assets/hamadan.jpg);background-position:center 66%;background-size:cover;filter:sepia(.55) contrast(1.08) brightness(1.09);mask-image:linear-gradient(90deg,transparent 0%,#0001 16%,#0007 36%,black 59%)}
+.hamadan h1{font-size:clamp(2.95rem,4.86vw,5.1rem)}
+.hamadan .prose p+p{margin-top:.85em}
+.hamadan .prose p+p:first-letter{float:none;font:inherit;padding:0;color:inherit}
+.hamadan .aside{margin-top:2rem}
+.hamadan .gallery{grid-template-columns:repeat(3,minmax(0,1fr));max-width:880px}
+.hamadan .mapframe img{width:118%;left:-14%;top:-16%}
+.hamadan .mapframe [data-place="0"]{left:18.2%;top:57.2%}
+.hamadan .mapframe [data-place="1"]{left:81%;top:29.4%}
+@media(max-width:830px){
+ .hamadan h1{font-size:6.1vw}
+ .turn{width:90%}
+}
+@media(max-width:650px){
+ .episodes .wrap{gap:.55rem;min-height:0;justify-content:space-between}
+ .episodes span{display:none}
+ .episodes a{gap:.3rem;font-size:clamp(.71rem,3.1vw,.89rem);padding:.67rem 0}
+ .episodes a b{font-size:.63rem;min-width:20px;width:20px;height:20px}
+ .hamadan h1{font-size:9.15vw}
+ .hamadan .picture{background-position:center 64%;mask-image:linear-gradient(180deg,transparent 0%,#0001 20%,#000e 61%)}
+ .hamadan .gallery{gap:.7rem;font-size:.85rem}
+ .turn{font-size:1.7rem}
+}
+@media print{.episodes,.turn{display:none}}
