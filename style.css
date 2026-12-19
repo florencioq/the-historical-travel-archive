@@ -257,3 +257,6 @@ html[lang="pt-BR"] .hamadan h1{font-size:clamp(2.8rem,4.45vw,5rem)}
  .langbar a{padding:.5rem .32rem}
 }
 @media(max-width:350px){nav a{font-size:.68rem}.tools .cite{font-size:.75rem}html[lang="pt-BR"] .hero .kicker{font-size:.65rem}}
+
+.ref .whole{letter-spacing:0;text-transform:none;font:600 .86rem UI;color:var(--green);margin:4px 0 0;display:flex;gap:1.5em;width:100%}
+.ref .whole a:hover{color:var(--rust)}

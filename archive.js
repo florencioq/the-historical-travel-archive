@@ -149,7 +149,7 @@ async function copy(){
  $('[data-action=copy]').textContent=ok?lang('Citation copied','Citação copiada'):lang('Text selected · Copy manually','Texto selecionado · Copie manualmente');
 }
 
-const otherPage=hamadan?'index.html':'hamadan.html';
+const otherPage=hamadan?'baghdad.html':'hamadan.html';
 const otherTitle=hamadan?lang('Arrival in Baghdad','Chegada a Bagdá'):lang('Farewell near Hamadan','Despedida perto de Hamadan');
 function entries(doc,isHamadan,path){
  const name=doc.querySelector('h1').textContent;
@@ -195,7 +195,7 @@ const places=hamadan?[
 function place(i){
  const [title,desc,k]=places[i];$$('[data-place]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.place==i));
  if(k==='river'){
-  $('#placetext').innerHTML='<h3>'+title+'</h3><p>'+desc+'</p><a href="index.html#map">'+lang('See the river journey in episode 01','Ver a viagem pelo rio no episódio 01')+'</a>';return;
+  $('#placetext').innerHTML='<h3>'+title+'</h3><p>'+desc+'</p><a href="baghdad.html#map">'+lang('See the river journey in episode 01','Ver a viagem pelo rio no episódio 01')+'</a>';return;
  }
  $('#placetext').innerHTML='<h3>'+title+'</h3><p>'+desc+'</p><button data-note="'+k+'">'+$('#'+k+' h3').textContent+'</button>';
 }
