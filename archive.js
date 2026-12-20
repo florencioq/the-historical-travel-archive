@@ -115,7 +115,7 @@ function apply(){
 }
 function settings(){
  let inner='';
- for(const [key,title,opts] of [['size',lang('Text size','Tamanho do texto'),[[1.05,lang('Small','Pequeno')],[1.24,lang('Standard','Padrão')],[1.46,lang('Large','Grande')]]],['leading',lang('Line spacing','Entrelinhas'),[[1.48,lang('Compact','Compactas')],[1.72,lang('Standard','Padrão')],[2,lang('Wide','Amplas')]]],['paper',lang('Page colour','Cor da página'),[[false,lang('Ivory','Marfim')],[true,lang('White','Branco')]]]]){
+ for(const [key,title,opts] of [['size',lang('Text size','Tamanho do texto'),[[1.05,lang('Small','Pequeno')],[1.24,lang('Standard','Padrão')],[1.46,lang('Large','Grande')]]],['leading',lang('Line spacing','Entrelinhas'),[[1.48,lang('Compact','Compactas')],[1.72,lang('Standard','Padrão')],[2,lang('Wide','Amplas')]]],['paper',lang('Paper in light mode','Papel no tema claro'),[[false,lang('Ivory','Marfim')],[true,lang('White','Branco')]]]]){
  inner+='<label>'+title+'</label><div class="ctrl">'+opts.map(([v,label])=>'<button data-pref="'+key+'" data-val="'+v+'" aria-pressed="'+(prefs[key]===v)+'">'+label+'</button>').join('')+'</div>'
  }
  show(lang('Reading settings','Opções de leitura'),inner+'<button class="mainbtn" data-action="close">'+lang('Done','Concluir')+'</button>');
