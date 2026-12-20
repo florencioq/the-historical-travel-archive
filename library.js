@@ -42,7 +42,7 @@ const explanations={
 const related={nimrud:['nimrud-steamer','nineveh','archaeology'],'nimrud-steamer':['nimrud','river-transport'],baghdad:['arrival','british-residency','tigris','nimrud-steamer'],shavarin:['farewell','hamadan'],hamadan:['shavarin','farewell'],sabians:['shuster','hawizah','baptism'],arrival:['baghdad','tigris','nimrud','nimrud-steamer'],farewell:['shavarin','hamadan','bushire']};
 const cache=new Map();
 function get(name){
- if(!cache.has(name)) cache.set(name,fetch(root+'data/'+name+'.json?v=16').then(r=>{if(!r.ok) throw Error(name);return r.json()}).catch(e=>{cache.delete(name);throw e}));
+ if(!cache.has(name)) cache.set(name,fetch(root+'data/'+name+'.json?v=17').then(r=>{if(!r.ok) throw Error(name);return r.json()}).catch(e=>{cache.delete(name);throw e}));
  return cache.get(name);
 }
 let chapters,records,terms,keys,serial=0,tracking=null;
