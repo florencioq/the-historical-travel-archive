@@ -1,5 +1,11 @@
 body.library{min-height:100vh;display:flex;flex-direction:column}
 .library main{flex:1;outline:none}
+.library .route-map{display:grid;grid-template-columns:2fr 3fr;gap:1.5rem;align-items:center;margin:1.5rem 0;padding:1rem 1.4rem;border:1px solid var(--line);background:var(--bar);color:var(--green);font-weight:600;text-decoration:none}
+.library .route-map:hover{border-color:var(--green);background:#efeadd}
+.library .route-map small{font:600 .77rem UI,Arial,sans-serif;color:var(--rust);text-transform:uppercase;letter-spacing:.12em}
+.library .route-map strong{display:block;color:var(--ink);font:normal clamp(1.45rem,2.5vw,2.2rem)/1.15 Display,Georgia,serif;margin:.3rem 0 .7rem}
+.library .route-map img{width:100%;height:auto;mix-blend-mode:multiply}
+@media(max-width:700px){.library .route-map{grid-template-columns:1fr;padding:1rem;gap:.7rem}.library .route-map img{grid-row:1}}
 .library .bar{display:flex;flex-wrap:nowrap;gap:clamp(18px,2.4vw,38px)}
 .library nav{display:flex;align-self:stretch;order:0;flex:0 1 auto;width:auto;height:auto;padding:0;margin:0;border:0}
 .library .langbar{margin:0}

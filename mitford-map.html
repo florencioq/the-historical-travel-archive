@@ -1,0 +1,318 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mitford · The Historical Travel Archive</title>
+<style>
+:root{--paper:#faf8f2;--ink:#242e28;--green:#214c42;--rust:#914024;--rule:#d7d1c2;--muted:#555e55}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.45 system-ui,sans-serif}
+main,header{width:min(94%,1500px);margin:auto}
+header,nav,.row,.tools,.controls,.info,.search,.actions{display:flex;align-items:center;gap:14px}
+header,.row,.info,.search{justify-content:space-between}
+header{padding:15px 0;border-bottom:1px solid var(--rule)}
+a{color:var(--green);text-underline-offset:4px}
+.brand{display:flex;align-items:center;gap:10px;font: bold 20px Georgia,serif;text-decoration:none}
+nav{font-size:14px}
+#language{font-weight:650;border-left:1px solid var(--rule);padding-left:14px}
+.row{padding:20px 0 16px}
+h1,h2{font:normal clamp(26px,3vw,45px)/1.12 Georgia,serif;margin:4px 0 0}
+h2{font-size:25px}
+.kicker{color:var(--rust);text-transform:uppercase;font-size:12px;font-weight:650;letter-spacing:.13em}
+button,input,.read{font:inherit;background:transparent;border:1px solid #bdbdad;color:var(--green);padding:9px 14px;border-radius:5px}
+button,.read{cursor:pointer;font-weight:600;min-height:42px}
+button:hover:not(:disabled),.read:hover{background:#e4ebdf}
+button:disabled{opacity:.42;cursor:default}
+:focus-visible{outline:3px solid #ba592f;outline-offset:3px}
+.controls,.actions{gap:6px}
+.controls button,.actions button{font:22px/1 system-ui;padding:5px;min-width:43px}
+#zoom{font-variant-numeric:tabular-nums;font-size:14px;text-align:center;min-width:50px}
+#key{display:none;position:absolute;bottom:10px;left:0;right:0;text-align:center;font-size:13px;color:var(--muted);pointer-events:none}
+#key::before{content:"";display:inline-block;width:9px;height:9px;background:#0d504f;border:1px solid white;border-radius:50%;margin-right:6px}
+#toggle[aria-pressed=true],.read{background:var(--green);color:white;border-color:var(--green)}
+#toggle[aria-pressed=true]:hover,.read:hover{background:#316459}
+#stage{position:relative;overflow:hidden;background:#e5dfd0;box-shadow:0 0 0 1px var(--rule);height:clamp(300px,25vw,410px);touch-action:none;user-select:none;cursor:grab;isolation:isolate}
+#stage:active{cursor:grabbing}
+#map{position:absolute;top:0;left:0;transform-origin:0 0;pointer-events:none;width:2000px;height:521px}
+.pin{position:absolute;transform:translate(-50%,-50%);width:24px;height:24px;min-height:0;border:0;padding:0;background:none!important;border-radius:100%;display:grid;place-items:center}
+.pin:before{content:"";width:var(--point,9px);aspect-ratio:1;background:#0d504f;box-shadow:0 0 0 1.5px #fff9e6,0 1px 5px #211f17aa;border-radius:50%}
+.pin.current,.pin:hover{z-index:2}
+.pin.current:before,.pin:hover:before{background:#ab3812;width:14px;box-shadow:0 0 0 2px white,0 0 0 6px #ac3e163b}
+#tip{background:var(--green);color:white;padding:5px 10px;position:absolute;pointer-events:none;z-index:3;white-space:nowrap;border-radius:4px;font-size:14px}
+[hidden]{display:none!important}
+.info{padding:16px 20px;background:#f1ede3;border:1px solid var(--rule);min-height:95px}
+#detail{font:normal 22px Georgia,serif;margin-bottom:3px}
+#help,#ref,footer{color:var(--muted);font-size:14px}
+.read{text-decoration:none;display:inline-block;font-size:14px;margin-left:6px}
+.search{margin:23px 0 13px}
+input{max-width:50%;background:#fffdf8}
+#places{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:5px 13px}
+#places button{border:0;border-radius:0;text-align:left;border-bottom:1px solid var(--rule);padding:8px;min-height:45px;font-weight:500}
+#places span{font-size:12px;color:var(--rust);margin-right:11px;font-variant-numeric:tabular-nums}
+#places .selected{background:#e5e9de;box-shadow:inset 3px 0 var(--green);font-weight:bold}
+footer{border-top:1px solid var(--rule);padding:20px 0 30px;margin-top:26px;line-height:1.7}
+@media(max-width:860px){
+ .row,.info{align-items:stretch;flex-direction:column;gap:10px}
+ .tools{justify-content:space-between;gap:4px}
+ .row{padding:13px 0}
+ .brand{font-size:16px;line-height:1.15;max-width:175px;gap:6px}
+ nav{gap:8px;font-size:13px}
+ #language{padding-left:9px}
+ header{padding:10px 0}
+ .info{padding:11px 12px}
+ .actions .read{margin-left:auto}
+ #detail{font-size:20px}
+ #stage{height:clamp(216px,31svh,350px)}
+ #key{display:block}
+ .tools button{font-size:13px;padding:7px}
+ .controls button{font-size:21px;min-width:38px}
+ .controls{gap:3px}
+ h2{font-size:20px}
+ #places{grid-template-columns:repeat(auto-fill,minmax(135px,1fr));gap:3px 6px}
+ .search{margin:15px 0 5px;gap:4px}
+ #places button{font-size:14px;padding:6px}
+ #places span{margin-right:7px}
+}
+</style>
+</head>
+<body>
+<header>
+<a class="brand" id="home"><img src="assets/compass.svg" alt="" width="40" height="40">The Historical Travel Archive</a>
+<nav><a id="back"></a><a id="language"></a></nav>
+</header>
+<main>
+<div class="row">
+ <div><div class="kicker" id="eyebrow"></div><h1 id="title"></h1></div>
+ <div class="tools">
+  <button id="toggle" aria-pressed="true"></button>
+  <div class="controls"><button id="minus">−</button><output id="zoom"></output><button id="plus">+</button>
+   <button id="reset"><svg width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" fill="none" aria-hidden="true" style="vertical-align:middle"><path d="M3 9V4H9M15 4H21V9M21 15V20H15M9 20H3V15"/><rect x="7" y="9" width="10" height="6"/></svg></button>
+  </div>
+ </div>
+</div>
+<div id="stage" tabindex="0" role="region" aria-describedby="help">
+ <img id="map" src="assets/mitford-route.jpg" draggable="false" alt="">
+ <div id="pins"></div><div id="tip" hidden></div><div id="key" hidden></div>
+</div>
+<div class="info">
+ <div aria-live="polite"><div id="detail"></div><div id="ref"></div></div>
+ <div class="actions"><button id="prev">←</button><button id="next">→</button><a class="read" id="read" hidden></a></div>
+</div>
+<div class="search"><h2 id="count"></h2><input id="search" type="search" autocomplete="off"></div>
+<div id="places"></div>
+<p id="help"></p>
+<footer><i>Map of E. L. Mitford’s Land March from England to Ceylon</i> · 1843<br><span id="source"></span></footer>
+</main>
+<script id="stops" type="application/json">
+[
+ ["London","Londres",212,127,"v1-c01-p0004",[3,3]],
+ ["Dover","Dover",230,136,"v1-c01-p0004",[3,3]],
+ ["Calais","Calais",239,139,"v1-c01-p0004",[3,3]],
+ ["Brussels","Bruxelas",287,145,"v1-c01-p0004",[3,3]],
+ ["Cologne","Colônia",309,145,"v1-c01-p0005",[3,5]],
+ ["Koblenz","Coblença",316,155,"v1-c01-p0005",[3,5],"Coblentz Coblenz"],
+ ["Innsbruck","Innsbruck",374,218,"v1-c01-p0008",[7,7],"Innspruck"],
+ ["Venice","Veneza",394,262,"v1-c01-p0015",[11,11]],
+ ["Trieste","Trieste",414,255,"v1-c02-p0001",[16,17]],
+ ["Ragusa","Ragusa",454,291,"v1-c02-p0025",[35,35],"Dubrovnik"],
+ ["Cattaro","Cattaro",462,296,"v1-c02-p0032",[37,37],"Kotor"],
+ ["Constantinople","Constantinopla",670,300,"v1-c04-p0013",[61,61],"Istanbul Istambul"],
+ ["Antioch","Antioquia",826,361,"v1-c07-p0010",[143,143],"Antakia"],
+ ["Aleppo","Alepo",843,346,"v1-c07-p0026",[153,153]],
+ ["Tripoli","Trípoli",837,398,"v1-c07-p0066",[175,175]],
+ ["Beirut","Beirute",835,409,"v1-c07-p0071",[178,179],"Beyrout Beyrouth"],
+ ["Acre","Acre",834,432,"v1-c08-p0001",[190,190]],
+ ["Jerusalem","Jerusalém",846,454,"v1-c08-p0021",[201,201]],
+ ["Bethlehem","Belém",848,463,"v1-c08-p0043",[215,216]],
+ ["Damascus","Damasco",853,417,"v1-c08-p0070",[228,228]],
+ ["Mosul","Mosul",948,324,"v1-c09-p0042",[280,282]],
+ ["Baghdad","Bagdá",989,351,"v1-c09-p0068",[306,308],"Bagdad"],
+ ["Ctesiphon","Ctesifonte",997,354,"v1-c09-p0073",[311,311]],
+ ["Babylon","Babilônia",993,369,"v1-c09-p0082",[317,317],"Babel"],
+ ["Hamadan","Hamadã",1032,282,"v1-c10-p0053",[365,366]],
+ ["Tehran","Teerã",1070,237,"v2-c01-p0006",[4,4],"Teheran"],
+ ["Mushed","Mashhad",1176,136,"v2-c02-p0026",[34,35],"Meshed"],
+ ["Herat","Herat",1237,121,"v2-c02-p0068",[64,65]],
+ ["Kandahar","Kandahar",1319,108,"v2-c03-p0041",[102,103],"Candahar"],
+ ["Quetta","Quetta",1346,131,"v2-c03-p0066",[116,117]],
+ ["Sukkur","Sukkur",1424,152,"v2-c04-p0025",[138,138]],
+ ["Hyderabad (Sind)","Hyderabad (Sind)",1451,186,"v2-c04-p0041",[148,148],"Sindh"],
+ ["Tatta","Tatta",1460,207,"v2-c04-p0046",[150,151],"Thatta"],
+ ["Bombay","Bombaim",1604,230,"v2-c05-p0002",[163,164],"Mumbai"],
+ ["Ellora","Ellora",1635,183,"v2-c05-p0075",[209,210]],
+ ["Madras","Madras",1785,197,"v2-c06-p0019",[247,247],"Chennai"],
+ ["Jaffna","Jaffna",1840,253,"v2-c07-p0011",[279,280]],
+ ["Negombo","Negombo",1859,287,"v2-c07-p0030",[287,287]],
+ ["Colombo","Colombo",1862,290,"v2-c07-p0030",[287,287]]
+]
+</script>
+<script>
+'use strict';
+const el=id=>document.getElementById(id), stops=JSON.parse(el('stops').textContent);
+const local=location.protocol==='file:', lang=new URLSearchParams(location.search).get('lang');
+const pt=lang?lang==='pt':local, t=(en,br)=>pt?br:en;
+const root=(local?'https://florencioq.github.io/the-historical-travel-archive/':'./')+t('','pt/');
+const nameOf=i=>stops[i][Number(pt)], caption=(id,en,br)=>el(id).textContent=t(en,br);
+const describe=(id,en,br)=>{el(id).title=t(en,br);el(id).setAttribute('aria-label',t(en,br))};
+document.documentElement.lang=t('en','pt-BR');
+caption('title','From England to Ceylon','Da Inglaterra ao Ceilão');
+document.title=el('title').textContent+' · Mitford · The Historical Travel Archive';
+caption('eyebrow','E. L. Mitford · Map of 1843','E. L. Mitford · Mapa de 1843');
+caption('key','Zoom in to see more places','Amplie para ver mais lugares');
+el('home').href=root+'#library';
+el('back').href=root+'#art';
+caption('back','← Gallery','← Galeria');
+caption('language','PT','EN');
+caption('toggle','Markers','Marcadores');
+describe('minus','Zoom out (−)','Reduzir (−)');
+describe('plus','Zoom in (+)','Ampliar (+)');
+describe('reset','Full map (Home)','Mapa inteiro (Home)');
+describe('prev','Previous place','Lugar anterior');
+describe('next','Next place','Próximo lugar');
+describe('search','Find a place','Buscar lugar');
+el('search').placeholder=el('search').title;
+caption('read','Read passage ↗','Ler trecho ↗');
+el('read').target='_blank';el('read').rel='noopener';
+caption('help','Drag to move. Use the wheel, pinch or + and − to zoom. With the map in focus, use the arrow keys to pan and Home to reset.','Arraste para mover. Amplie com a roda do mouse, com dois dedos ou com + e −. Com o mapa em foco, use as setas para mover e Home para voltar à vista geral.');
+caption('source','Scan supplied by the translator, José Florêncio de Queiroz Neto. The red line belongs to the original map. Markers indicate selected places approximately, in narrative order.','Reprodução fornecida pelo tradutor, José Florêncio de Queiroz Neto. O traçado vermelho pertence ao mapa original. Os marcadores indicam posições aproximadas de lugares selecionados, na ordem do relato.');
+if(local)el('source').textContent+=t(' Reading links and gallery require internet access.',' A galeria e os links de leitura exigem internet.');
+const stage=el('stage'), map=el('map'), pins=el('pins'), tip=el('tip');
+stage.setAttribute('aria-label',el('title').textContent);
+map.alt=t('Mitford’s route from England to Ceylon in red','Percurso de Mitford da Inglaterra ao Ceilão em vermelho');
+const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
+let w,h,fit,scale,x,y,current=-1,hover=-1;
+const dots=[],buttons=[],fold=s=>s.toLowerCase().normalize('NFD').replace(/\p{M}/gu,'');
+stops.forEach((row,i)=>{
+ const dot=document.createElement('button'), item=document.createElement('button');
+ dot.className='pin';dot.tabIndex=-1;dot.setAttribute('aria-label',nameOf(i));
+ dot.onpointerenter=e=>{if(e.pointerType==='mouse'){hover=i;label()}};
+ dot.onpointerleave=()=>{hover=-1;label()};
+ dot.onclick=()=>select(i);
+ const number=document.createElement('span');
+ number.textContent=String(i+1).padStart(2,'0');
+ item.append(number,nameOf(i));
+ item.onclick=()=>{select(i);stage.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})};
+ pins.append(dot);el('places').append(item);dots.push(dot);buttons.push(item);
+});
+function filter(){
+ const q=fold(el('search').value.trim());
+ let n=0;
+ buttons.forEach((b,i)=>{
+  const [a,c,,,,,alias='']=stops[i];
+  b.hidden=!fold([a,c,alias].join(' ')).includes(q);if(!b.hidden)n++;
+ });
+ el('count').textContent=n===1?t('1 place','1 lugar'):n+t(' places',' lugares');
+}
+el('search').oninput=filter;
+el('search').onkeydown=e=>{
+ if(e.key==='Enter')buttons.find(b=>!b.hidden)?.click();
+};
+filter();
+function label(){
+ const i=hover>=0?hover:current;
+ tip.hidden=true;
+ if(i<0||pins.hidden||dots[i].hidden)return;
+ const px=x+stops[i][2]*scale,py=y+stops[i][3]*scale;
+ tip.textContent=nameOf(i);tip.hidden=false;
+ tip.style.left=clamp(px-tip.offsetWidth/2,3,w-tip.offsetWidth-3)+'px';
+ tip.style.top=(py<50?py+16:py-tip.offsetHeight-17)+'px';
+}
+function paint(){
+ const limit=(v,len,span)=>len<span?(span-len)/2:clamp(v,span-len,0);
+ x=limit(x,2000*scale,w);y=limit(y,521*scale,h);
+ map.style.transform='translate('+x+'px,'+y+'px) scale('+scale+')';
+ pins.style.setProperty('--point',clamp(scale*6,7,11)+'px');
+ // Give the selected stop and the endpoints priority in crowded areas.
+ const visible=[];
+ for(const i of new Set([current,0,stops.length-1,...stops.keys()])){
+  if(i<0)continue;
+  const sx=x+stops[i][2]*scale,sy=y+stops[i][3]*scale,d=dots[i];
+  d.hidden=sx<0||sx>w||sy<0||sy>h||visible.some(([a,b])=>Math.hypot(a-sx,b-sy)<(scale<1?17:25));
+  if(!d.hidden){d.style.left=sx+'px';d.style.top=sy+'px';visible.push([sx,sy])}
+  d.classList.toggle('current',i===current);
+ }
+ label();
+ el('zoom').value=Number((scale/fit).toFixed(1)).toLocaleString(t('en','pt-BR'))+'×';
+ el('key').hidden=pins.hidden||h-521*scale<96;
+ el('minus').disabled=scale<=fit;
+ el('plus').disabled=scale>=Math.max(6,fit*8);
+}
+function zoom(factor,px=w/2,py=h/2,dx=0,dy=0){
+ const next=clamp(scale*factor,fit,Math.max(6,fit*8));
+ x=px-(px-x)*next/scale+dx;y=py-(py-y)*next/scale+dy;
+ scale=next;paint();
+}
+function showPins(on){
+ pins.hidden=!on;el('toggle').setAttribute('aria-pressed',String(on));paint();
+}
+function select(i){
+ current=i;hover=-1;
+ const hash=i<0?'':'#stop-'+(i+1);
+ if(location.hash!==hash)history.replaceState(null,'',location.pathname+location.search+hash);
+ el('language').href=t('?lang=pt','?lang=en')+hash;
+ buttons.forEach((b,j)=>{b.classList.toggle('selected',j===i);b.setAttribute('aria-pressed',String(i===j))});
+ el('prev').disabled=i<=0;el('next').disabled=i===stops.length-1;
+ el('read').hidden=i<0;
+ if(i<0){
+  scale=fit;x=0;y=0;
+  caption('detail','Follow the red line','Siga o traçado vermelho');
+  caption('ref','Choose a marker or a place below. Use → to start in London.','Escolha um marcador ou um lugar abaixo. Use → para começar em Londres.');
+ }else{
+  const [,,mx,my,id,[start,end]]=stops[i], vol=id[1]==='1'?'I':'II', chapter=Number(id.slice(4,6));
+  showPins(true);scale=Math.max(scale,2.6,fit*3);x=w/2-mx*scale;y=h/2-my*scale;
+  el('detail').textContent=(i+1)+' / '+stops.length+'  ·  '+nameOf(i);
+  el('ref').textContent='Vol. '+vol+t(' · Ch. ',' · Cap. ')+chapter+t(' · English ed., ',' · Ed. inglesa, ')+
+    (start===end?'p. '+start:'pp. '+start+'–'+end);
+  el('read').href=root+'#read/mitford/'+id;
+ }
+ paint();
+}
+el('toggle').onclick=()=>showPins(pins.hidden);
+el('next').onclick=()=>select(current+1);
+el('prev').onclick=()=>select(current-1);
+el('reset').onclick=()=>select(-1);
+el('plus').onclick=()=>zoom(1.5);
+el('minus').onclick=()=>zoom(1/1.5);
+stage.onkeydown=e=>{
+ const keys={'+':()=>zoom(1.5),'=':()=>zoom(1.5),'-':()=>zoom(1/1.5),Home:()=>select(-1),
+ ArrowLeft:()=>x+=70,ArrowRight:()=>x-=70,ArrowUp:()=>y+=70,ArrowDown:()=>y-=70};
+ if(Object.hasOwn(keys,e.key)){e.preventDefault();keys[e.key]();paint()}
+};
+const localPoint=e=>{const r=stage.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top]};
+stage.addEventListener('wheel',e=>{e.preventDefault();zoom(Math.exp(clamp(-e.deltaY*.002,-.6,.6)),...localPoint(e))},{passive:false});
+stage.ondblclick=e=>{if(!e.target.closest('.pin'))zoom(2,...localPoint(e))};
+const touches=new Map();
+let moved=false,origin;
+function gesture(){
+ const [a,b=a]=touches.values();
+ return [(a[0]+b[0])/2,(a[1]+b[1])/2,Math.max(1,Math.hypot(a[0]-b[0],a[1]-b[1]))];
+}
+stage.onpointerdown=e=>{
+ if(e.button!==0)return;
+ if(!touches.size){moved=false;origin=localPoint(e)}else moved=true;
+ touches.set(e.pointerId,localPoint(e));e.target.setPointerCapture(e.pointerId);
+};
+stage.onpointermove=e=>{
+ if(!touches.has(e.pointerId))return;
+ const [a,b,len]=gesture(), point=localPoint(e);
+ if(!moved&&Math.hypot(point[0]-origin[0],point[1]-origin[1])<4)return;
+ moved=true;hover=-1;touches.set(e.pointerId,point);
+ const [c,d,n]=gesture();zoom(n/len,a,b,c-a,d-b);
+};
+stage.onpointerup=stage.onpointercancel=stage.onlostpointercapture=e=>touches.delete(e.pointerId);
+stage.addEventListener('click',e=>{if(moved&&e.detail)e.stopPropagation()},true);
+function resize(){
+ const initial=!fit, overview=scale===fit, cx=(w/2-x)/scale,cy=(h/2-y)/scale;
+ w=stage.clientWidth;h=stage.clientHeight;fit=Math.min(w/2000,h/521);
+ if(initial){
+  const n=Number(location.hash.match(/^#stop-(\d+)$/)?.[1]);scale=fit;
+  select(n>0&&n<=stops.length?n-1:-1);
+ }else{
+  scale=overview?fit:Math.max(scale,fit);x=w/2-cx*scale;y=h/2-cy*scale;paint();
+ }
+}
+resize();new ResizeObserver(resize).observe(stage);
+</script>
+</body>
+</html>

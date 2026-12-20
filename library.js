@@ -77,6 +77,7 @@ function book(b){
  rows.filter(([,h])=>h.vol===v).map(([k,h])=>action(link(h.start),'<span>'+h.name[pt]+(k.endsWith('pref')?' · PT':'')+(h.preview.length?'<small>'+esc(text(h.preview[pt]))+'</small>':'')+'</span><small>'+page(h.pages)+'</small>','toc')).join('')+'</div>').join('');
  return '<div class="wrap section">'+crumb('#library',t('Library','Biblioteca'))+portrait(b)+'<h1>'+o.titles[pt]+'</h1><p class="metadata">'+(pt?'<i>'+o.titles[0]+'</i>. ':'')+o.pub+', '+o.year+'.</p><p class="lead">'+o.intro+'</p><p class="metadata">'+t('Portuguese translation','Tradução')+(b==='mitford'?t(' and translator’s notes',' e notas do tradutor'):'')+' · '+translator+'</p>'+
  '<div class="actions">'+button(link(rows.find(([,h])=>h.pages.length)[1].start),t('Start reading','Começar a ler'))+resume(b)+action('#index/all/'+b,t('Book index','Índice da obra'))+'</div>'+
+ (b==='mitford'?routeMap():'')+
  '<div class="two tocgrid">'+toc+'</div><div class="edition"><h3>'+t('About this edition','Sobre esta edição')+'</h3><p>'+
  (b==='layard'?t('Chapters I–XX, their summaries, author’s notes and the appendix are transcribed. All seven illustrations and maps are included. The original alphabetical index remains in the printed edition.','Foram transcritos os capítulos I–XX, seus sumários, as notas do autor e o apêndice. Inclui as sete ilustrações e mapas. O índice alfabético original permanece na edição impressa.')+' '+action(source(b,2,497),t('Printed index ↗','Índice impresso ↗')):t('Includes the introduction, 17 chapters, author’s notes and, in Portuguese, the translator’s preface and notes. Mitford dedicated the work to his mother. Includes 61 historical images. Consult the original for the dedication and errata.','Inclui a introdução, 17 capítulos, notas do autor e, em português, prefácio e notas do tradutor. Mitford dedicou a obra à mãe. Inclui 61 imagens históricas. A dedicatória e a errata podem ser consultadas no original.'))+'</p><p>'+method()+'</p></div><h2>'+t('Compare accounts','Comparar relatos')+'</h2>'+episodeCards()+'</div>';
 }
@@ -128,22 +129,30 @@ function images(ids){
   return action('#image/'+id,'<span class="mount">'+thumbnail(id)+'</span><div><small>'+info+'</small>'+esc(name)+' ↗</div>');
  }).join('')+'</div>';
 }
+function routeMap(){
+ return action(root+'mitford-map.html?lang='+t('en','pt'),
+  '<span><small>Mitford · 1843</small><strong>'+t('From England to Ceylon','Da Inglaterra ao Ceilão')+'</strong>'+
+  t('Explore the interactive map','Explorar o mapa interativo')+' →</span>'+
+  '<img src="'+root+'assets/mitford-route.jpg" width="2000" height="521" alt="">','route-map');
+}
 function artPage(b,v,kind){
  namePage(artTitle);
  const groups=Object.keys(books).flatMap(book=>[1,2].map(num=>[book,num]));
  const selected=groups.find(([book,num])=>book===b&&String(num)===v);
  const subset=selected?inVolume(...selected):plates;
  const base=selected?artVolume(...selected):'#art/all/0';
- const type=Object.hasOwn(plateTypes,kind)&&subset.some(p=>p.kind===kind)?kind:'';
+ const includeMap=!selected||b==='mitford';
+ const type=Object.hasOwn(plateTypes,kind)&&(subset.some(p=>p.kind===kind)||(includeMap&&kind==='map'))?kind:'';
  const suffix=type?'/'+type:'';
  const pill=(url,name,on)=>'<a href="'+url+'"'+(on?' class="on" aria-current="page"':'')+'>'+name+'</a>';
  const volumes='<div class="pills">'+pill(type?'#art/all/0'+suffix:'#art',t('All volumes','Todos os volumes'),!selected)+
- groups.map(([book,num])=>pill(artVolume(book,num)+(inVolume(book,num).some(p=>p.kind===type)?suffix:''),volumeLabel(book,num),selected&&b===book&&Number(v)===num)).join('')+'</div>';
+ groups.map(([book,num])=>pill(artVolume(book,num)+(inVolume(book,num).some(p=>p.kind===type)||(book==='mitford'&&type==='map')?suffix:''),volumeLabel(book,num),selected&&b===book&&Number(v)===num)).join('')+'</div>';
  const types='<div class="pills formats">'+pill(base,t('All types','Todos os tipos'),!type)+Object.entries(plateTypes).map(([k,name])=>{
-  const count=subset.filter(p=>p.kind===k).length;
+  const count=subset.filter(p=>p.kind===k).length+Number(includeMap&&k==='map');
   return count?pill(base+'/'+k,name+' · '+count,type===k):'';
  }).join('')+'</div>';
  let body=(selected?'<div class="actions">'+action(journeyURL(journeyKey(...selected)),journeyTitle+' →')+'</div>':routeIntro())+volumes+types;
+ if(includeMap&&(!type||type==='map'))body+=routeMap();
  for(const [book,num] of selected?[selected]:groups){
   const list=inVolume(book,num).filter(p=>!type||p.kind===type);
   if(!list.length)continue;
