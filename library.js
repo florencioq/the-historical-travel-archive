@@ -14,7 +14,7 @@ const books={
  intro:t('From a raft on the Tigris, Layard sees the mound of Nimroud. He returns to excavate its palaces and follows the winged bulls from the trenches to the river. The second volume turns from the journey to Assyrian art, writing and daily life.','De uma jangada no Tigre, Layard avista o monte de Nimroud. Volta para escavar seus palácios e acompanha os touros alados das trincheiras até o rio. No segundo volume, passa da viagem ao estudo da arte, da escrita e da vida cotidiana dos assírios.'),
  credit:t('Brazilian Portuguese translation by '+translator+', with AI assistance · Under review','Tradução brasileira de '+translator+', com assistência de IA · Em revisão')}
 };
-const creditLine=b=>books[b].credit||t('Portuguese translation','Tradução')+(b==='mitford'?t(' and translator’s notes',' e notas do tradutor'):'')+' · '+translator;
+const creditLine=b=>books[b].credit||t('Portuguese translation','Tradução')+((b==='mitford'||b==='layard')?t(' and translator’s notes',' e notas do tradutor'):'')+' · '+translator;
 const firstReading=b=>link(chapters[b+'-'+books[b].start].start);
 const ninevehSource=(v,scan)=>{
  const id=v===2?'ninevehitsremain02layaiala':scan===471?'ninevehitsremaiv118laya':'ninevehitsremain00laya';
@@ -42,7 +42,7 @@ const explanations={
 const related={nimrud:['nimrud-steamer','nineveh','archaeology'],'nimrud-steamer':['nimrud','river-transport'],baghdad:['arrival','british-residency','tigris','nimrud-steamer'],shavarin:['farewell','hamadan'],hamadan:['shavarin','farewell'],sabians:['shuster','hawizah','baptism'],arrival:['baghdad','tigris','nimrud','nimrud-steamer'],farewell:['shavarin','hamadan','bushire']};
 const cache=new Map();
 function get(name){
- if(!cache.has(name)) cache.set(name,fetch(root+'data/'+name+'.json?v=13').then(r=>{if(!r.ok) throw Error(name);return r.json()}).catch(e=>{cache.delete(name);throw e}));
+ if(!cache.has(name)) cache.set(name,fetch(root+'data/'+name+'.json?v=15').then(r=>{if(!r.ok) throw Error(name);return r.json()}).catch(e=>{cache.delete(name);throw e}));
  return cache.get(name);
 }
 let chapters,records,terms,keys,serial=0,tracking=null;
