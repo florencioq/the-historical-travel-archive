@@ -37,6 +37,11 @@ body.library{min-height:100vh;display:flex;flex-direction:column}
 .library .headrow>a,.library .actions a,.library .copy,.library .back,.library .pager a,.library .jump button,.library .readbar{font:600 .94rem/1.4 UI;color:var(--green)}
 .library .actions .primary{color:white}
 .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(16px,2vw,32px)}
+@media(min-width:1040px){.two.works{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(min-width:761px) and (max-width:1039px){.works .work:last-child{grid-column:1/-1}}
+.library .works .work small{line-height:1.45}
+.library .work .face{flex-wrap:wrap;gap:.85rem}
+.library .work .face>div:last-child{flex:1 1 145px}
 .library .work,.scene,.library .gallery a{display:flex;flex-direction:column;border:1px solid var(--line);background:#fffdf8;border-radius:8px;overflow:hidden}
 .library .work{padding:clamp(22px,2.35vw,38px);gap:1.35rem}
 .face{display:flex;align-items:center;gap:1.25rem}
