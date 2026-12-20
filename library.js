@@ -12,7 +12,7 @@ const books={
  intro:t('Mitford wrote home to his mother as he travelled. His first volume takes the reader from London to Persia, often day by day. The second opens with his farewell to Layard and follows the road through Afghanistan and India to Ceylon.','Mitford escrevia à mãe durante a viagem. O primeiro volume leva o leitor de Londres à Pérsia, muitas vezes dia a dia. O segundo começa com a despedida de Layard e segue pelo Afeganistão e pela Índia até o Ceilão.')},
  nineveh:{start:'v1-c01',portrait:'layard',name:'Austen Henry Layard',short:t('Nineveh','Nínive'),year:1849,pub:t('London, John Murray','Londres, John Murray'),titles:['Nineveh and Its Remains','Nínive e suas ruínas'],
  intro:t('From a raft on the Tigris, Layard sees the mound of Nimroud. He returns to excavate its palaces and follows the winged bulls from the trenches to the river. The second volume turns from the journey to Assyrian art, writing and daily life.','De uma jangada no Tigre, Layard avista o monte de Nimroud. Volta para escavar seus palácios e acompanha os touros alados das trincheiras até o rio. No segundo volume, passa da viagem ao estudo da arte, da escrita e da vida cotidiana dos assírios.'),
- credit:t('AI-assisted Brazilian Portuguese translation under review','Tradução brasileira assistida por IA, em revisão')}
+ credit:t('Brazilian Portuguese translation by '+translator+', with AI assistance · Under review','Tradução brasileira de '+translator+', com assistência de IA · Em revisão')}
 };
 const creditLine=b=>books[b].credit||t('Portuguese translation','Tradução')+(b==='mitford'?t(' and translator’s notes',' e notas do tradutor'):'')+' · '+translator;
 const firstReading=b=>link(chapters[b+'-'+books[b].start].start);
