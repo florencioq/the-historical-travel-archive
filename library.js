@@ -8,7 +8,7 @@ const translator='José Florêncio de Queiroz Neto';
 const books={
  layard:{name:'Austen Henry Layard',short:'Layard',year:1887,pub:'New York, Longmans, Green, and Co.',titles:['Early Adventures in Persia, Susiana, and Babylonia','Primeiras aventuras na Pérsia, Susiana e Babilônia'],
  intro:t('Layard gives the joint journey to Baghdad a single paragraph. His account opens out in the mountains of western Persia, where he lives among the Bakhtiari. In the last chapter he returns to the question that opened his book. How did he first come to excavate at Nineveh?','Layard conta em um parágrafo a viagem em companhia de Mitford até Bagdá. A narrativa se alonga nas montanhas do oeste da Pérsia, onde vive entre os bakhtiaris. No último capítulo, ele retoma a pergunta que abre o livro. Como chegou a escavar em Nínive?')},
- mitford:{name:'Edward Ledwich Mitford',short:'Mitford',year:1884,pub:'London, W. H. Allen & Co.',titles:['A Land March from England to Ceylon Forty Years Ago','Da Inglaterra ao Ceilão'],
+ mitford:{name:'Edward Ledwich Mitford',short:'Mitford',year:1884,pub:'London, W. H. Allen & Co.',titles:['A Land March from England to Ceylon Forty Years Ago','Uma viagem por terra da Inglaterra ao Ceilão, há quarenta anos'],
  intro:t('Mitford wrote home to his mother as he travelled. His first volume takes the reader from London to Persia, often day by day. The second opens with his farewell to Layard and follows the road through Afghanistan and India to Ceylon.','Mitford escrevia à mãe durante a viagem. O primeiro volume leva o leitor de Londres à Pérsia, muitas vezes dia a dia. O segundo começa com a despedida de Layard e segue pelo Afeganistão e pela Índia até o Ceilão.')}
 };
 const cats={people:t('People','Pessoas'),places:t('Places','Lugares'),communities:t('Peoples & communities','Povos e comunidades'),belief:t('Religion & belief','Religião e crenças'),events:t('Events','Acontecimentos'),subjects:t('Ideas & subjects','Ideias e temas')};
@@ -33,7 +33,7 @@ const explanations={
 const related={nimrud:['nimrud-steamer','nineveh','archaeology'],'nimrud-steamer':['nimrud','river-transport'],baghdad:['arrival','british-residency','tigris','nimrud-steamer'],shavarin:['farewell','hamadan'],hamadan:['shavarin','farewell'],sabians:['shuster','hawizah','baptism'],arrival:['baghdad','tigris','nimrud','nimrud-steamer'],farewell:['shavarin','hamadan','bushire']};
 const cache=new Map();
 function get(name){
- if(!cache.has(name)) cache.set(name,fetch(root+'data/'+name+'.json?v=10').then(r=>{if(!r.ok) throw Error(name);return r.json()}).catch(e=>{cache.delete(name);throw e}));
+ if(!cache.has(name)) cache.set(name,fetch(root+'data/'+name+'.json?v=11').then(r=>{if(!r.ok) throw Error(name);return r.json()}).catch(e=>{cache.delete(name);throw e}));
  return cache.get(name);
 }
 let chapters,records,terms,keys,serial=0,tracking=null;

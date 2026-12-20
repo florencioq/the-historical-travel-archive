@@ -23,7 +23,7 @@ const images={
  hamadan:['hamadan','Hamadan · Eugène Flandin',lang('View dated 1840, published in Voyage en Perse in 1851. Wikimedia Commons. The precise meeting place is unknown.','Vista de 1840, publicada em Voyage en Perse em 1851. Wikimedia Commons. Não se conhece o local exato da despedida.')],
  bridge:['bridge',lang('Floating bridge, in Baghdad','Ponte flutuante em Bagdá'),lang('After Eugène Flandin · Published in 1861, twenty-one years after the journey. Wikimedia Commons.','Gravura baseada em obra de Eugène Flandin e publicada em 1861, 21 anos após a viagem. Wikimedia Commons.')],
  layard:['layard','Austen Henry Layard',lang('After a chalk drawing by George Frederic Watts, 1848. Wikimedia Commons.','Reprodução de um desenho a giz de George Frederic Watts, de 1848. Wikimedia Commons.')],
- mitford:['mitford','Edward Ledwich Mitford',lang('Frontispiece of A Land March from England to Ceylon Forty Years Ago, volume I.','Frontispício de Da Inglaterra ao Ceilão, volume I.')],
+ mitford:['mitford','Edward Ledwich Mitford',lang('Frontispiece of A Land March from England to Ceylon Forty Years Ago, volume I.','Frontispício de Uma viagem por terra da Inglaterra ao Ceilão, há quarenta anos, volume I.')],
  map:['tigris',lang('The Tigris and Euphrates','O Tigre e o Eufrates'),lang('Layard, Early Adventures, volume II. Mosul is near the upper left, with Baghdad farther south.','Layard, Primeiras aventuras, vol. II. Mossul fica no alto, à esquerda, e Bagdá mais ao sul.')]
 };
 if(hamadan){
