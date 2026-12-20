@@ -12,9 +12,9 @@ const books={
  intro:t('Mitford wrote home to his mother as he travelled. His first volume takes the reader from London to Persia, often day by day. The second opens with his farewell to Layard and follows the road through Afghanistan and India to Ceylon.','Mitford escrevia à mãe durante a viagem. O primeiro volume leva o leitor de Londres à Pérsia, muitas vezes dia a dia. O segundo começa com a despedida de Layard e segue pelo Afeganistão e pela Índia até o Ceilão.')},
  nineveh:{start:'v1-c01',portrait:'layard',name:'Austen Henry Layard',short:t('Nineveh','Nínive'),year:1849,pub:t('London, John Murray','Londres, John Murray'),titles:['Nineveh and Its Remains','Nínive e suas ruínas'],
  intro:t('From a raft on the Tigris, Layard sees the mound of Nimroud. He returns to excavate its palaces and follows the winged bulls from the trenches to the river. The second volume turns from the journey to Assyrian art, writing and daily life.','De uma jangada no Tigre, Layard avista o monte de Nimroud. Volta para escavar seus palácios e acompanha os touros alados das trincheiras até o rio. No segundo volume, passa da viagem ao estudo da arte, da escrita e da vida cotidiana dos assírios.'),
- credit:t('Brazilian Portuguese translation by '+translator+', with AI assistance · Under review','Tradução brasileira de '+translator+', com assistência de IA · Em revisão')}
+ credit:t('','Tradução brasileira de '+translator+', com assistência de IA · Em revisão')}
 };
-const creditLine=b=>books[b].credit||t('Portuguese translation','Tradução')+((b==='mitford'||b==='layard')?t(' and translator’s notes',' e notas do tradutor'):'')+' · '+translator;
+const creditLine=b=>books[b].credit??t('Portuguese translation','Tradução')+((b==='mitford'||b==='layard')?t(' and translator’s notes',' e notas do tradutor'):'')+' · '+translator;
 const firstReading=b=>link(chapters[b+'-'+books[b].start].start);
 const ninevehSource=(v,scan)=>{
  const id=v===2?'ninevehitsremain02layaiala':scan===471?'ninevehitsremaiv118laya':'ninevehitsremain00laya';
@@ -78,13 +78,14 @@ function home(){
 }
 function book(b){
  let o=books[b];namePage(o.titles[pt]);
+ const credit=creditLine(b);
  let rows=Object.entries(chapters).filter(([,h])=>h.book===b);
  const toc=[1,2].map(v=>'<div class="volume"><div class="headrow"><h2>'+t('Volume ','Volume ')+(v===1?'I':'II')+'</h2>'+action(source(b,v),t('Original edition','Edição original')+' ↗')+'</div>'+
  action(artVolume(b,v),(b==='mitford'?t('Illustrations','Ilustrações'):artTitle)+' · '+inVolume(b,v).length+' →','artlink')+
  (o.journey?action(journeyURL(journeyKey(b,v)),journeyTitle+' →','artlink route-volume'):'')+
  '<form data-volume="'+b+'-'+v+'" class="jump"><label>'+t('Printed page','Página impressa')+' <input name="page" required maxlength="5" size="5" placeholder="1"></label><button>'+t('Go','Ir')+' →</button></form>'+
  rows.filter(([,h])=>h.vol===v).map(([k,h])=>action(link(h.start),'<span>'+h.name[pt]+(k.endsWith('pref')?' · PT':'')+(h.preview.length?'<small>'+esc(text(h.preview[pt]))+'</small>':'')+'</span><small>'+page(h.pages)+'</small>','toc')).join('')+'</div>').join('');
- return '<div class="wrap section">'+crumb('#library',t('Library','Biblioteca'))+portrait(b)+'<h1>'+o.titles[pt]+'</h1><p class="metadata">'+(pt?'<i>'+o.titles[0]+'</i>. ':'')+o.pub+', '+o.year+'.</p><p class="lead">'+o.intro+'</p><p class="metadata">'+creditLine(b)+'</p>'+
+ return '<div class="wrap section">'+crumb('#library',t('Library','Biblioteca'))+portrait(b)+'<h1>'+o.titles[pt]+'</h1><p class="metadata">'+(pt?'<i>'+o.titles[0]+'</i>. ':'')+o.pub+', '+o.year+'.</p><p class="lead">'+o.intro+'</p>'+(credit?'<p class="metadata">'+credit+'</p>':'')+
  '<div class="actions">'+button(b==='nineveh'?firstReading(b):link(rows.find(([,h])=>h.pages.length)[1].start),t('Start reading','Começar a ler'))+resume(b)+action('#index/all/'+b,t('Book index','Índice da obra'))+'</div>'+
  (b==='mitford'?routeMap():'')+
  '<div class="two tocgrid">'+toc+'</div><div class="edition"><h3>'+t('About this edition','Sobre esta edição')+'</h3><p>'+
@@ -384,6 +385,7 @@ window.addEventListener('scroll',()=>{
 async function reader(b,id){
  const target=idMap.get(b+'/'+id),c=records[target][0],h=chapters[c],o=books[b],[data,route]=await Promise.all([get(c),get("journeys").catch(()=>({chapters:{}}))]),title=h.name[pt];
  namePage(o.short+' · '+vol(h.vol)+' · '+title);
+ const credit=creditLine(b);
  let cs=Object.keys(chapters).filter(k=>chapters[k].book===b),n=cs.indexOf(c);
  let back={},items=[],subjectCounts={};
  const options=cs.map(k=>'<option value="'+link(chapters[k].start)+'"'+(k===c?' selected':'')+'>'+vol(chapters[k].vol)+' · '+chapters[k].name[pt]+'</option>').join('');
@@ -418,7 +420,7 @@ async function reader(b,id){
  const html=items.map(row).join('');
  const move=val=>cs[val]?action(link(chapters[cs[val]].start),(val<n?'← ':'')+vol(chapters[cs[val]].vol)+' · '+chapters[cs[val]].name[pt]+(val>n?' →':'')):action('#book/'+b,t('Contents','Sumário'));
  return '<div class="readbar"><div class="wrap">'+action('#book/'+b,'← '+o.short)+'<select id="chap" aria-label="'+t('Chapter','Capítulo')+'">'+options+'</select><a class="swap" href="'+(pt?'../':'pt/')+'index.html" hreflang="'+(pt?'en':'pt-BR')+'" title="'+(pt?'English':'Português')+'">'+t('PT','EN')+'</a><button data-size="-1" aria-label="'+t('Smaller text','Diminuir texto')+'">A−</button><button data-size="1" aria-label="'+t('Larger text','Aumentar texto')+'">A+</button><archive-theme></archive-theme></div></div>'+
- '<div class="wrap section reader"><div class="titleblock">'+eyebrow(o.name+' · '+vol(h.vol))+'<h1>'+title+'</h1><p class="metadata">'+o.titles[pt]+' · '+o.year+'<br>'+creditLine(b)+'</p>'+
+ '<div class="wrap section reader"><div class="titleblock">'+eyebrow(o.name+' · '+vol(h.vol))+'<h1>'+title+'</h1><p class="metadata">'+o.titles[pt]+' · '+o.year+(credit?'<br>'+credit:'')+'</p>'+
  journeyLinks(route,c)+'<details class="topics"><summary>'+t('Chapter index','Índice do capítulo')+'</summary>'+chips(Object.keys(subjectCounts).sort((a,b)=>subjectCounts[b]-subjectCounts[a]))+'</details></div>'+
  html+'<div class="pager">'+move(n-1)+move(n+1)+'</div><p class="desc">'+method()+'</p></div>';
 }
