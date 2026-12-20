@@ -33,7 +33,7 @@ const explanations={
 const related={nimrud:['nimrud-steamer','nineveh','archaeology'],'nimrud-steamer':['nimrud','river-transport'],baghdad:['arrival','british-residency','tigris','nimrud-steamer'],shavarin:['farewell','hamadan'],hamadan:['shavarin','farewell'],sabians:['shuster','hawizah','baptism'],arrival:['baghdad','tigris','nimrud','nimrud-steamer'],farewell:['shavarin','hamadan','bushire']};
 const cache=new Map();
 function get(name){
- if(!cache.has(name)) cache.set(name,fetch(root+'data/'+name+'.json?v=8').then(r=>{if(!r.ok) throw Error(name);return r.json()}).catch(e=>{cache.delete(name);throw e}));
+ if(!cache.has(name)) cache.set(name,fetch(root+'data/'+name+'.json?v=10').then(r=>{if(!r.ok) throw Error(name);return r.json()}).catch(e=>{cache.delete(name);throw e}));
  return cache.get(name);
 }
 let chapters,records,terms,keys,serial=0,tracking=null;
@@ -64,7 +64,7 @@ function home(){
  return '<div class="vista"><div class="vista-art"></div><div class="wrap">'+eyebrow(t('Travel writing &nbsp; / &nbsp; 19th century','Literatura de viagem &nbsp; / &nbsp; Século XIX'))+'<h1>'+t('Two travellers, <em>one road</em>','Dois viajantes, <em>uma estrada</em>')+'</h1><p>'+t('Layard and Mitford travelled together as far as Persia. Read both accounts in English and Portuguese.','Layard e Mitford viajaram juntos até a Pérsia. Leia os dois relatos em inglês e português.')+'</p>'+searchBox()+action('#image/hamadan','Hamadan · E. Flandin, 1840','credit')+'</div></div>'+
  '<div class="wrap home"><div class="headrow"><h2>'+t('The library','Biblioteca')+'</h2>'+action('#index',t('Browse the index','Explorar o índice')+' →')+'</div><div class="two">'+
  Object.entries(books).map(([b,o])=>'<article class="work">'+portrait(b)+'<h3>'+action('#book/'+b,o.titles[pt])+'</h3><div class="actions">'+button('#book/'+b,t('Open book','Abrir obra'))+(resume(b)||action(link(chapters[b+'-v1-c0'+(b==='layard'?1:0)].start),t('Start reading','Começar a ler')))+'</div></article>').join('')+
- '</div><div class="headrow"><h2>'+t('Shared journeys','Viagens em comum')+'</h2>'+action('#episodes',t('Episodes','Episódios')+' →')+'</div>'+episodeCards()+
+ '</div>'+routeIntro()+'<div class="headrow"><h2>'+t('Shared journeys','Viagens em comum')+'</h2>'+action('#episodes',t('Episodes','Episódios')+' →')+'</div>'+episodeCards()+
  '<div class="headrow"><h2>'+artTitle+'</h2>'+action('#art',t('Browse all','Ver todas')+' →')+'</div>'+images(['kala-tul','tigris','lystra'])+'</div>';
 }
 function book(b){
@@ -72,6 +72,7 @@ function book(b){
  let rows=Object.entries(chapters).filter(([,h])=>h.book===b);
  const toc=[1,2].map(v=>'<div class="volume"><div class="headrow"><h2>'+t('Volume ','Volume ')+(v===1?'I':'II')+'</h2>'+action(source(b,v),t('Original edition','Edição original')+' ↗')+'</div>'+
  action(artVolume(b,v),(b==='mitford'?t('Illustrations','Ilustrações'):artTitle)+' · '+inVolume(b,v).length+' →','artlink')+
+ action(journeyURL(journeyKey(b,v)),journeyTitle+' →','artlink route-volume')+
  '<form data-volume="'+b+'-'+v+'" class="jump"><label>'+t('Printed page','Página impressa')+' <input name="page" required maxlength="5" size="5" placeholder="1"></label><button>'+t('Go','Ir')+' →</button></form>'+
  rows.filter(([,h])=>h.vol===v).map(([k,h])=>action(link(h.start),'<span>'+h.name[pt]+(k.endsWith('pref')?' · PT':'')+(h.preview.length?'<small>'+esc(text(h.preview[pt]))+'</small>':'')+'</span><small>'+page(h.pages)+'</small>','toc')).join('')+'</div>').join('');
  return '<div class="wrap section">'+crumb('#library',t('Library','Biblioteca'))+portrait(b)+'<h1>'+o.titles[pt]+'</h1><p class="metadata">'+(pt?'<i>'+o.titles[0]+'</i>. ':'')+o.pub+', '+o.year+'.</p><p class="lead">'+o.intro+'</p><p class="metadata">'+t('Portuguese translation','Tradução')+(b==='mitford'?t(' and translator’s notes',' e notas do tradutor'):'')+' · '+translator+'</p>'+
@@ -142,7 +143,7 @@ function artPage(b,v,kind){
   const count=subset.filter(p=>p.kind===k).length;
   return count?pill(base+'/'+k,name+' · '+count,type===k):'';
  }).join('')+'</div>';
- let body=volumes+types;
+ let body=(selected?'<div class="actions">'+action(journeyURL(journeyKey(...selected)),journeyTitle+' →')+'</div>':routeIntro())+volumes+types;
  for(const [book,num] of selected?[selected]:groups){
   const list=inVolume(book,num).filter(p=>!type||p.kind===type);
   if(!list.length)continue;
@@ -152,10 +153,110 @@ function artPage(b,v,kind){
  if(!selected&&!type)body+='<h2>'+t('Related images','Imagens de contexto')+'</h2>'+images(Object.keys(gallery).filter(k=>!gallery[k][4]));
  return section(artTitle,'<p class="desc">'+t('Explore the original illustrations in the four volumes. Open an image to enlarge it, see its source or read the related passage.','Explore as ilustrações originais dos quatro volumes. Abra uma imagem para ampliá-la, consultar a fonte ou ler a passagem relacionada.')+'</p>'+body);
 }
+function zoomable(src,alt,w,h){
+ const size=w&&h?' width="'+w+'" height="'+h+'"':'';
+ return '<button type="button" class="fullimage" aria-haspopup="dialog">'+
+  '<img src="'+esc(src)+'" alt="'+esc(alt)+'"'+size+'><span>'+t('Enlarge','Ampliar')+
+  (size?' · '+w+' × '+h+' px':'')+'</span></button>';
+}
+
+function openZoom(source){
+ const dialog=document.createElement('dialog');
+ dialog.className='art-zoom';
+ dialog.setAttribute('aria-labelledby','zoom-title');
+ dialog.innerHTML='<div class="zoom-controls"><strong id="zoom-title"></strong>'+
+  '<button type="button" data-out aria-label="'+t('Zoom out','Diminuir')+'">−</button>'+
+  '<output></output><button type="button" data-in aria-label="'+t('Zoom in','Ampliar')+'">+</button>'+
+  '<button type="button" data-fit>'+t('Fit','Ajustar')+'</button>'+
+  '<button type="button" data-close autofocus>'+t('Close','Fechar')+' ×</button></div>'+
+  '<div class="zoom-stage" tabindex="0"><img draggable="false" alt=""></div>';
+ const find=q=>dialog.querySelector(q);
+ const stage=find('.zoom-stage'),img=find('img'),plus=find('[data-in]'),minus=find('[data-out]');
+ find('strong').textContent=$('main h1').textContent;
+ img.alt=source.alt;
+ let scale=1,fit=1,drag=null;
+ // Preserve the point beneath the cursor, or the centre when using the toolbar.
+ function zoom(factor,event){
+  if(!img.naturalWidth)return;
+  const box=stage.getBoundingClientRect(),before=img.getBoundingClientRect();
+  const x=event?event.clientX:box.left+stage.clientWidth/2;
+  const y=event?event.clientY:box.top+stage.clientHeight/2;
+  const max=Math.max(4,fit*4);
+  scale=Math.min(max,Math.max(fit,factor));
+  img.style.width=Math.max(1,Math.floor(img.naturalWidth*scale))+'px';
+  minus.disabled=scale===fit;
+  plus.disabled=scale===max;
+  find('output').textContent=Math.round(scale*100)+'%';
+  stage.classList.toggle('magnified',scale>fit);
+  const after=img.getBoundingClientRect();
+  if(before.width&&before.height){
+   stage.scrollLeft+=after.left+(x-before.left)*after.width/before.width-x;
+   stage.scrollTop+=after.top+(y-before.top)*after.height/before.height-y;
+  }
+ }
+ function reset(){
+  if(!img.naturalWidth)return;
+  img.style.width='1px';
+  fit=Math.min(stage.clientWidth/img.naturalWidth,stage.clientHeight/img.naturalHeight);
+  zoom(fit);
+ }
+ plus.onclick=()=>zoom(scale*1.5);
+ minus.onclick=()=>zoom(scale/1.5);
+ find('[data-fit]').onclick=reset;
+ find('[data-close]').onclick=()=>dialog.close();
+ dialog.onclick=e=>{if(e.target===dialog)dialog.close()};
+ dialog.onkeydown=e=>{
+  if(e.ctrlKey||e.metaKey||e.altKey)return;
+  if(e.key==='+'||e.key==='=')zoom(scale*1.5);
+  else if(e.key==='-')zoom(scale/1.5);
+  else if(e.key==='0')reset();
+  else return;
+  e.preventDefault();
+ };
+ stage.addEventListener('wheel',e=>{
+  if(e.ctrlKey||!e.deltaY)return;
+  e.preventDefault();
+  zoom(scale*(e.deltaY<0?1.2:1/1.2),e);
+ },{passive:false});
+ // Touch users pan with the browser's native scrolling.
+ img.onpointerdown=e=>{
+  if(e.pointerType!=='mouse'||e.button!==0)return;
+  drag={x:e.clientX,y:e.clientY,left:stage.scrollLeft,top:stage.scrollTop,moved:false};
+  img.setPointerCapture(e.pointerId);
+ };
+ img.onpointermove=e=>{
+  if(!drag||!img.hasPointerCapture(e.pointerId))return;
+  const dx=drag.x-e.clientX,dy=drag.y-e.clientY;
+  if(Math.hypot(dx,dy)>4)drag.moved=true;
+  if(drag.moved){
+   stage.scrollLeft=drag.left+dx;
+   stage.scrollTop=drag.top+dy;
+  }
+ };
+ img.onpointercancel=()=>{drag=null};
+ img.onclick=e=>{
+  if(!drag?.moved)zoom(scale===fit?fit*2:fit,e);
+  drag=null;
+ };
+ const dismiss=()=>dialog.close();
+ dialog.onclose=()=>{
+  window.removeEventListener('resize',reset);
+  window.removeEventListener('hashchange',dismiss);
+  dialog.remove();
+ };
+ document.body.append(dialog);
+ dialog.showModal();
+ window.addEventListener('resize',reset);
+ window.addEventListener('hashchange',dismiss);
+ img.onload=reset;
+ img.src=source.currentSrc||source.src;
+}
+
+
 function imagePage(id){
  const [name,caption,url,refs,p]=gallery[id];
  namePage(name);
- if(!p)return section(name,'<p class="desc">'+caption+' '+action(url,t('Source ↗','Fonte ↗'))+'</p><div class="actions">'+copyBtn(name+'. '+caption+' '+url,'#image/'+id)+(books[id]?action('#book/'+id,t('Read the book','Ler a obra')):action(id==='hamadan'?'hamadan.html':'baghdad.html',t('View in episode','Ver no episódio')))+'</div>'+chips(refs)+action(root+'assets/'+id+'.jpg',img(id,name),'fullimage'),crumb('#art',artTitle));
+ if(!p)return section(name,'<p class="desc">'+caption+' '+action(url,t('Source ↗','Fonte ↗'))+'</p><div class="actions">'+copyBtn(name+'. '+caption+' '+url,'#image/'+id)+(books[id]?action('#book/'+id,t('Read the book','Ler a obra')):action(id==='hamadan'?'hamadan.html':'baghdad.html',t('View in episode','Ver no episódio')))+'</div>'+chips(refs)+zoomable(root+'assets/'+id+'.jpg',name),crumb('#art',artTitle));
  const list=inVolume(p.book,p.vol),i=list.indexOf(p),o=books[p.book],index=idMap.get(p.book+'/'+p.passage);
  const credit=o.name+'. <i>'+o.titles[0]+'</i>, '+vol(p.vol)+'. '+o.pub+', '+o.year+'.';
  const cite=name+'. '+credit.replace(/<\/?i>/g,'')+' '+caption+' '+url;
@@ -167,7 +268,7 @@ function imagePage(id){
   '<div class="actions">'+button(link(index),t('Read the passage','Ler a passagem'))+copyBtn(cite,'#image/'+id)+'</div>'+
   '<p class="metadata">'+esc(label(index))+'</p>'+chips(refs)+
   (id==='tigris'?action('baghdad.html#map',t('View in episode','Ver no episódio')+' →'):'')+'</div>'+
-  '<div class="plateprint">'+action(full,'<img src="'+full+'" width="'+p.width+'" height="'+p.height+'" alt="'+esc(caption)+'"><span>'+t('Full size','Tamanho original')+' · '+p.width+' × '+p.height+' px ↗</span>','fullimage')+'</div></div>'+
+  '<div class="plateprint">'+zoomable(full,caption,p.width,p.height)+'</div></div>'+
   '<div class="pager">'+move(i-1,true)+move(i+1,false)+'</div></div>';
 }
 function inText(b,rid){
@@ -263,7 +364,7 @@ window.addEventListener('scroll',()=>{
  if(tracking)settle=setTimeout(track,270);
 },{passive:true});
 async function reader(b,id){
- const target=idMap.get(b+'/'+id),c=records[target][0],h=chapters[c],o=books[b],data=await get(c),title=h.name[pt];
+ const target=idMap.get(b+'/'+id),c=records[target][0],h=chapters[c],o=books[b],[data,route]=await Promise.all([get(c),get("journeys").catch(()=>({chapters:{}}))]),title=h.name[pt];
  namePage(o.short+' · '+vol(h.vol)+' · '+title);
  let cs=Object.keys(chapters).filter(k=>chapters[k].book===b),n=cs.indexOf(c);
  let back={},items=[],subjectCounts={};
@@ -291,13 +392,13 @@ async function reader(b,id){
    (note?action(link(back[i]),'↩ '+t('Return to text','Voltar ao texto')):'')+
    (e?action(e[0]+'.html',e[2]+' →','episode-link'):'')+
    '<details><summary>'+t('Links','Ligações')+' · '+arts.length+'</summary><div>'+chips(arts)+'<div class="actions">'+copyBtn(citation,link(i))+(pg.length?action(source(b,h.vol,pg[0]),t('Original ↗','Original ↗')):'')+'</div></div></details></div>'+
-   (!pt&&kind==='pref'?'<small>Português · '+translator+'</small>':'')+textHTML+inText(b,rid)+'</article>';
+   (!pt&&kind==='pref'?'<small>Português · '+translator+'</small>':'')+textHTML+inText(b,rid)+journeyLinks(route,c,rid)+'</article>';
  };
  const html=items.map(row).join('');
  const move=val=>cs[val]?action(link(chapters[cs[val]].start),(val<n?'← ':'')+vol(chapters[cs[val]].vol)+' · '+chapters[cs[val]].name[pt]+(val>n?' →':'')):action('#book/'+b,t('Contents','Sumário'));
  return '<div class="readbar"><div class="wrap">'+action('#book/'+b,'← '+o.short)+'<select id="chap" aria-label="'+t('Chapter','Capítulo')+'">'+options+'</select><a class="swap" href="'+(pt?'../':'pt/')+'index.html" hreflang="'+(pt?'en':'pt-BR')+'" title="'+(pt?'English':'Português')+'">'+t('PT','EN')+'</a><button data-size="-1" aria-label="'+t('Smaller text','Diminuir texto')+'">A−</button><button data-size="1" aria-label="'+t('Larger text','Aumentar texto')+'">A+</button></div></div>'+
  '<div class="wrap section reader"><div class="titleblock">'+eyebrow(o.name+' · '+vol(h.vol))+'<h1>'+title+'</h1><p class="metadata">'+o.titles[pt]+' · '+o.year+'<br>'+t('Portuguese translation','Tradução')+' · '+translator+'</p>'+
- '<details class="topics"><summary>'+t('Chapter index','Índice do capítulo')+'</summary>'+chips(Object.keys(subjectCounts).sort((a,b)=>subjectCounts[b]-subjectCounts[a]))+'</details></div>'+
+ journeyLinks(route,c)+'<details class="topics"><summary>'+t('Chapter index','Índice do capítulo')+'</summary>'+chips(Object.keys(subjectCounts).sort((a,b)=>subjectCounts[b]-subjectCounts[a]))+'</details></div>'+
  html+'<div class="pager">'+move(n-1)+move(n+1)+'</div><p class="desc">'+method()+'</p></div>';
 }
 
@@ -307,6 +408,127 @@ function font(scale=0){
  const size=Math.max(16,Math.min(30,(Number(stash('font'))||20)+scale));
  main.style.setProperty('--body-size',size+'px');stash('font',size);
 }
+// Contextual images are separate from the plates printed in the two travel books.
+const journeyTitle=t('Illustrated journeys','Viagens ilustradas');
+const journeyKey=(book,v)=>book+'-v'+v+'-c'+(book==='layard'&&v===2?'11':'01');
+const journeyURL=(key,id)=>'#journey/'+key+(id?'/'+id:'');
+const stepKinds={
+ direct:t('In the account','No relato'),
+ likely:t('Probable route','Percurso provável'),
+ sight:t('Seen in passing','Vista de passagem'),
+ return:t('Return or continued stay','Retorno ou continuação')
+};
+const viewKinds={
+ view:t('View or detail','Vista ou detalhe'),
+ historic:t('Historical scene or reconstruction','Cena histórica ou reconstituição'),
+ plan:t('Plan or technical drawing','Planta ou desenho técnico')
+};
+const viewFile=(im,thumb=false)=>root+'assets/journeys/'+(thumb?'thumb/':'')+im.file+'.webp?v='+im.w+'x'+im.h;
+const viewThumb=im=>'<img src="'+viewFile(im,true)+'" width="'+im.w+'" height="'+im.h+'" loading="lazy" decoding="async" alt="'+esc(im.name[pt])+'">';
+const routeIntro=()=>action('#journey','<div>'+eyebrow(t('Historical views · 1839–1845','Vistas históricas · 1839–1845'))+'<strong>'+journeyTitle+' →</strong><span>'+
+ t('Follow both travellers through 73 places in 444 illustrations from other books.','Acompanhe os dois viajantes por 73 locais em 444 ilustrações de outras obras.')+'</span></div>','journey-intro');
+
+function journeyLinks(route,k,rid){
+ const chapter=route.chapters[k];
+ if(!chapter)return '';
+ if(!rid)return action(journeyURL(k),journeyTitle+' · '+chapter.stops.length+' '+t('stops','etapas')+' →','artlink');
+ const stops=chapter.stops.filter(s=>s.passage===rid);
+ if(!stops.length)return '';
+ return '<details class="route-links"><summary>'+t('Illustrated places','Locais ilustrados')+' · '+stops.length+'</summary><div class="chips">'+stops.map(s=>
+  action(journeyURL(k,s.id),esc(route.places[s.place][pt])+(s.kind==='likely'?' · '+stepKinds.likely:''))).join('')+'</div></details>';
+}
+const pathName=k=>volumeLabel(chapters[k].book,chapters[k].vol)+' · '+chapters[k].name[pt];
+const pathOption=(url,label,selected)=>'<option value="'+esc(url)+'"'+(selected?' selected':'')+'>'+esc(label)+'</option>';
+const stepName=(route,s)=>Number(s.id.slice(1))+' · '+route.places[s.place][pt]+(s.kind==='likely'?' ?':'');
+function stepRefs(k,s){
+ const i=idMap.get(chapters[k].book+'/'+s.passage);
+ const refs=[action(link(i),esc(label(i))+' →')];
+ if(s.corroboration){
+  const m=idMap.get('mitford/'+s.corroboration);
+  refs.push(action(link(m),esc(label(m))+' →'));
+ }
+ return '<div class="actions step-refs">'+refs.join('')+'</div>';
+}
+async function journeys(key,id,art){
+ const [route,{images:views,sources}]=await Promise.all([get('journeys'),get('views')]);
+ const groups=Object.keys(route.chapters);
+ const stops=groups.flatMap(k=>route.chapters[k].stops.map(s=>({...s,k})));
+ const directory=new Map();
+ for(const [code,im] of Object.entries(views)){
+  if(!directory.has(im.place))directory.set(im.place,[]);
+  directory.get(im.place).push(code);
+ }
+ const pick=t('Find a place','Ir para um local');
+ const select=(label,options)=>'<label>'+label+'<select data-route>'+options+'</select></label>';
+ const places=select(pick,pathOption('',t('Choose a stop…','Escolha uma etapa…'),!id)+[...stops].sort((a,b)=>route.places[a.place][pt].localeCompare(route.places[b.place][pt],pt?'pt-BR':'en')).map(s=>
+  pathOption(journeyURL(s.k,s.id),route.places[s.place][pt]+' · '+pathName(s.k)+' · '+Number(s.id.slice(1))+(s.kind==='likely'?' ?':''),s.id===id)).join(''));
+ const bad=()=>section(t('Journey not found','Percurso não encontrado'),button('#journey',journeyTitle));
+ if(art){
+  const s=stops.find(s=>s.id===id), im=Object.hasOwn(views,art)&&views[art];
+  if(!s||!im||s.place!==im.place)return bad();
+  const list=directory.get(s.place),n=list.indexOf(art),f=sources[im.source],full=viewFile(im);
+  const locationName=route.places[s.place][pt],name=im.name[pt];
+  const credit=[f.credit[pt],f.title,f.edition[pt],im.ref[pt],'PDF '+im.page].join(' · ');
+  const cite=[locationName,name,credit,f.url].filter(Boolean).join('. ');
+  const move=j=>list[j]?action('#view/'+s.id+'/'+list[j],(j<n?'← ':'')+esc(views[list[j]].name[pt])+(j>n?' →':'')):action(journeyURL(s.k,id),esc(locationName));
+  namePage(locationName+' · '+name);
+  return '<div class="wrap section plate">'+crumb(journeyURL(s.k,id),esc(locationName)+' · '+esc(pathName(s.k)))+
+   '<div class="plategrid"><div class="platenotes">'+eyebrow(viewKinds[im.kind]+' · '+(n+1)+' / '+list.length)+
+   '<h1>'+esc(name)+'</h1><p class="metadata">'+esc(f.credit[pt])+'. <i>'+esc(f.title)+'</i>. '+esc(f.edition[pt])+' · '+esc(im.ref[pt])+' · PDF '+im.page+'</p>'+
+   '<div class="actions">'+(f.url?action(f.url,t('Source volume ↗','Volume de origem ↗')):'')+copyBtn(cite,'#view/'+s.id+'/'+art)+'</div>'+
+   '<div class="view-story">'+eyebrow(s.kind==='direct'?t('Travel account','Relato de viagem'):stepKinds[s.kind])+stepRefs(s.k,s)+'</div></div>'+
+   '<div class="plateprint">'+zoomable(full,locationName+' · '+name,im.w,im.h)+
+   '</div></div><div class="pager">'+move(n-1)+move(n+1)+'</div></div>';
+ }
+ if(key&&!groups.includes(key))return bad();
+ namePage(journeyTitle+(key?' · '+pathName(key):''));
+ if(!key){
+  const covers=['d1_307','d1_579','r1_258','r9_38'];
+  const cards=[['layard',1],['layard',2],['mitford',1],['mitford',2]].map(([b,v],i)=>{
+   const list=groups.filter(k=>chapters[k].book===b&&chapters[k].vol===v);
+   const first=list[0],last=list.at(-1);
+   return action(journeyURL(first),viewThumb(views[covers[i]])+'<div>'+eyebrow(volumeLabel(b,v))+'<h3>'+esc(books[b].titles[pt])+'</h3><p>'+t('Chapters','Capítulos')+' '+Number(first.slice(-2))+'–'+Number(last.slice(-2))+' →</p></div>','scene');
+  }).join('');
+  return section(journeyTitle,'<p class="lead">'+t('Follow Layard and Mitford chapter by chapter. These 444 illustrations from eight other works show 73 places along their routes.','Siga Layard e Mitford capítulo a capítulo. Estas 444 ilustrações de outras oito obras mostram 73 locais dos dois itinerários.')+'</p>'+
+   '<div class="route-filter">'+places+'</div><div class="two route-books">'+cards+'</div><p class="desc">'+t('Dates refer to the journeys. Some views depict a different period. A question mark identifies a probable stop inferred from Mitford’s account. Different editions may reproduce the same image.','As datas se referem às viagens. Algumas imagens retratam outras épocas. A interrogação indica uma etapa provável inferida do relato de Mitford. Edições distintas podem reproduzir a mesma gravura.')+'</p>',crumb('#art',artTitle));
+ }
+ const c=route.chapters[key],h=chapters[key],i=groups.indexOf(key);
+ const s=id&&c.stops.find(o=>o.id===id);
+ if(id&&!s)return bad();
+ const number=stops.findIndex(o=>o.id===id);
+ const levels=groups.filter(k=>chapters[k].book===h.book&&chapters[k].vol===h.vol);
+ const bar='<div class="route-filter">'+select(t('Book and volume','Obra e volume'),groups.filter(k=>k===journeyKey(chapters[k].book,chapters[k].vol)).map(k=>
+  pathOption(journeyURL(k),volumeLabel(chapters[k].book,chapters[k].vol),k===levels[0])).join(''))+
+  select(t('Chapter','Capítulo'),levels.map(k=>pathOption(journeyURL(k),chapters[k].name[pt]+(route.chapters[k].stops.length?'':' (0)'),k===key)).join(''))+places+'</div>';
+ const move=d=>{
+  const dest=s?stops[number+d]:groups[i+d];
+  if(!dest)return action('#journey',journeyTitle);
+  const title=s?stepName(route,dest):pathName(dest);
+  return action(s?journeyURL(dest.k,dest.id):journeyURL(dest),(d<0?'← ':'')+esc(title)+(d>0?' →':''));
+ };
+ const pager='<div class="pager">'+move(-1)+move(1)+'</div>';
+ const pill=(target,title,on)=>'<a href="'+target+'"'+(on?' class="on" aria-current="page"':'')+'>'+esc(title)+'</a>';
+ const choices='<div class="pills route-stops">'+pill(journeyURL(key),t('Whole chapter','Capítulo inteiro'),!s)+
+  c.stops.map(o=>pill(journeyURL(key,o.id),stepName(route,o),o.id===id)).join('')+'</div>';
+ const probable=(s?s.kind==='likely':c.stops.some(o=>o.kind==='likely'))?'<p class="metadata">'+t('? · Layard summarises this stretch. The stops marked here are inferred from Mitford’s account.','? · Layard resume este trajeto. As etapas assinaladas são inferidas do relato de Mitford.')+'</p>':'';
+ const contents=(s?[s]:c.stops).map(o=>{
+  const list=directory.get(o.place);
+  const other=s?stops.filter(x=>x.place===o.place&&x.id!==id):[];
+  return '<section class="route-stop">'+eyebrow(t('Stop ','Etapa ')+Number(o.id.slice(1))+' · '+stepKinds[o.kind])+
+   '<h2>'+esc(route.places[o.place][pt])+' <small class="count">'+list.length+'</small></h2>'+stepRefs(key,o)+
+   (other.length?'<details><summary>'+t('Other appearances','Outras passagens')+' · '+other.length+'</summary><div class="chips">'+other.map(x=>action(journeyURL(x.k,x.id),esc(pathName(x.k))+' · '+Number(x.id.slice(1))+(x.kind==='likely'?' ?':''))).join('')+'</div></details>':'')+
+   '<div class="gallery">'+list.map(code=>{
+    const im=views[code],f=sources[im.source];
+    return action('#view/'+o.id+'/'+code,'<span class="mount">'+viewThumb(im)+'</span><div><small>'+esc(f.credit[pt])+' · '+esc(im.ref[pt])+'</small>'+esc(im.name[pt])+' ↗</div>');
+   }).join('')+'</div></section>';
+ }).join('');
+ const nav=s||c.stops.length>8?'<details class="all-stops"'+(!s&&!window.matchMedia?.('(max-width: 700px)').matches?' open':'')+'><summary>'+t('Places in this chapter','Locais neste capítulo')+' · '+c.stops.length+'</summary>'+choices+'</details>':choices;
+ return section(esc(h.name[pt]),'<div class="actions">'+action(link(h.start),t('Read chapter','Ler capítulo')+' →')+action('#book/'+h.book,esc(books[h.book].titles[pt]))+'</div>'+bar+
+  (contents?nav+probable:'<p class="desc">'+t('No matching views in this collection.','Nenhuma imagem deste acervo foi associada ao capítulo.')+'</p>')+
+  pager+contents+(contents?pager:''),crumb('#journey',journeyTitle)+eyebrow(volumeLabel(h.book,h.vol)+' · '+esc(c.date[pt])));
+}
+
+
 async function render(){
  const [r,a,b,c]=parts();
  if(r==='main'){main.focus();return}
@@ -317,7 +539,7 @@ async function render(){
  const job=++serial;
  tracking=null;
  languages(location.hash);
- let active=({book:'library',read:'library',entry:'index',image:'art'})[r]||r||'library';
+ let active=({book:'library',read:'library',entry:'index',image:'art',journey:'art',view:'art'})[r]||r||'library';
  for(const el of $$('nav a'))if(el.dataset.nav===active)el.setAttribute('aria-current','page');else el.removeAttribute('aria-current');
  main.setAttribute('aria-busy','true');
  let body,read=false;
@@ -338,6 +560,8 @@ async function render(){
   else if(r==='index')body=indexPage(Object.hasOwn(cats,a)?a:'all',scope,c);
   else if(r==='entry'&&Object.hasOwn(terms,a))body=await entry(a,scope,c);
   else if(r==='search')body=await search(a,scope,c);
+  else if(r==='journey')body=await journeys(a,b);
+  else if(r==='view'&&a&&b)body=await journeys(null,a,b);
   else if(r==='art')body=artPage(a,b,c);
   else if(r==='image'&&Object.hasOwn(gallery,a))body=imagePage(a);
   else if(r==='episodes'){
@@ -390,6 +614,7 @@ main.addEventListener('input',e=>{
  }
 });
 main.addEventListener('change',e=>{
+ if(e.target.hasAttribute('data-route')&&e.target.value)location.hash=e.target.value;
  if(e.target.id==='chap')location.hash=e.target.value;
  if(e.target.id==='bybook'){
   let [r,a]=parts();
@@ -400,6 +625,7 @@ let timer;
 function flash(s){$('#flash').textContent=s;clearTimeout(timer);timer=setTimeout(()=>$('#flash').textContent='',3400)}
 main.addEventListener('click',async e=>{
  const el=e.target.closest('button,a');if(!el)return;
+ if(el.matches('button.fullimage')){openZoom(el.querySelector('img'));return}
  if(el.id==='retry'){render();return}
  if(el.hasAttribute('data-copy')){
   const quote=el.dataset.copy+'. '+site+' · '+t('Web edition','Edição digital')+' 1.0. '+new URL(el.dataset.link,location.href).href;

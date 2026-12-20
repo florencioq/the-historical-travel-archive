@@ -204,3 +204,66 @@ body.library{min-height:100vh;display:flex;flex-direction:column}
  .library .gallery{gap:.8rem}
  .library .gallery a div{padding:.6rem}
 }
+
+/* Independent illustrations arranged by journey and reading chapter. */
+.library .journey-intro{display:block;background:linear-gradient(90deg,#eeeadf 38%,#eeeadfee 54%,#eeeadf00 92%),url("assets/journeys/thumb/alepo-r9-p0468.webp") right 60% / 55% auto no-repeat;border:1px solid var(--line);border-radius:8px;padding:clamp(20px,3vw,38px);margin:2rem 0;color:var(--ink);text-decoration:none}
+.journey-intro>div{display:block;max-width:54%;font:1.05rem/1.5 UI,sans-serif}
+.journey-intro strong{display:block;font:400 clamp(2rem,3.5vw,3.2rem)/1.12 Display,Georgia,serif;margin:.25em 0;color:var(--green)}
+.library .journey-intro:hover strong{text-decoration:underline;text-underline-offset:.12em}
+.library .route-filter{display:flex;flex-wrap:wrap;gap:1rem;margin:1.5rem 0}
+.route-filter label{display:grid;gap:.4em;min-width:0;flex:1 1 220px;max-width:100%;color:var(--rust);font:600 .95rem UI,sans-serif}
+.route-filter select{font:1rem UI,sans-serif;color:var(--green);background:#fffdf8;border-radius:5px;border:1px solid var(--line);padding:.8rem;min-width:0;width:100%;max-width:100%;text-overflow:ellipsis}
+.library .route-filter label:only-child{max-width:min(480px,100%)}
+.library .route-books img{height:clamp(180px,19vw,270px)}
+.library .route-books p{font:1rem UI,sans-serif;color:var(--green);margin:.7rem 0 0}
+.library .artlink.route-volume{margin-left:1.3em}
+.library .reader .artlink,.library .route-links{font:600 .95rem/1.5 UI,sans-serif;color:var(--green);margin:1rem 0}
+.library .route-links summary{cursor:pointer}
+.library .route-links .chips{margin:.7rem 0}
+.library .route-stop{padding:1.5rem 0;border-top:1px solid var(--line)}
+.library .route-stop h2{margin:.25em 0}
+.library .route-stop .count{display:inline}
+.library .step-refs{margin:.85rem 0 1rem;gap:.6rem 1.5rem}
+.library .route-stop .gallery a{min-width:0}
+.library .route-stop .gallery .mount{width:100%}
+@media(max-width:700px){
+ .library .journey-intro{background-size:100% auto;background-position:center 0,center 49%;background-image:linear-gradient(90deg,#eeeadff5 10%,#eeeadfd1),url("assets/journeys/thumb/alepo-r9-p0468.webp");background-color:#eeeadf}
+ .journey-intro>div{max-width:100%}
+ .library .route-filter{gap:.7rem}
+ .library .route-filter label{flex-basis:100%}
+ .library .artlink.route-volume{margin:0 0 1rem;display:block}
+ .library .route-stops{gap:.4rem}
+}
+
+.library .all-stops{margin:1rem 0;font:600 .94rem/1.45 UI,sans-serif;color:var(--green)}
+.library .all-stops summary{cursor:pointer}
+.library .view-story{margin-top:1rem}
+@media(max-width:700px){
+ .library .all-stops+.metadata{font-size:.9rem}
+ .library .all-stops~.pager{margin:1.3rem 0}
+}
+
+/* The same in-page viewer serves book plates and journey illustrations. */
+.library button.fullimage{width:100%;color:var(--green)}
+.library button.fullimage:hover span{text-decoration:underline;text-underline-offset:.25em}
+.library .art-zoom{width:96vw;max-width:none;height:94dvh;max-height:none;overflow:hidden;background:#182421;color:#fffdf8}
+.library .art-zoom[open]{display:flex;flex-direction:column}
+.art-zoom::backdrop{background:#0c1716db}
+.zoom-controls{display:flex;align-items:center;gap:.55rem;padding:.65rem 1rem;background:var(--green)}
+.zoom-controls strong{font:600 1.18rem Text,serif;margin-right:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.zoom-controls button{min-width:42px;min-height:42px;padding:0 .8rem;border:1px solid #fff6;border-radius:5px;font:600 .94rem UI,sans-serif}
+.zoom-controls :is([data-in],[data-out]){font-size:1.5rem}
+.zoom-controls button:hover:not(:disabled){background:var(--bg);color:var(--green)}
+.zoom-controls output{min-width:4em;text-align:center;font-variant-numeric:tabular-nums}
+.art-zoom :focus-visible{outline:2px solid #efc88f;outline-offset:-3px}
+.zoom-stage{flex:1;min-height:0;display:flex;overflow:auto;overscroll-behavior:contain}
+.zoom-stage img{display:block;max-width:none;height:auto;flex:none;margin:auto;cursor:zoom-in;user-select:none}
+.zoom-stage.magnified img{cursor:grab}
+.zoom-stage.magnified img:active{cursor:grabbing}
+@media(max-width:700px){
+ .library .art-zoom{width:100vw;height:100dvh;border-radius:0}
+ .zoom-controls{flex-wrap:wrap;gap:.35rem;padding:.5rem;justify-content:center}
+ .zoom-controls strong{width:100%;font-size:1rem;text-align:center}
+ .zoom-controls button{padding:0 .5rem}
+ .zoom-controls output{min-width:3.5em}
+}
