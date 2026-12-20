@@ -33,7 +33,7 @@ const explanations={
 const related={nimrud:['nimrud-steamer','nineveh','archaeology'],'nimrud-steamer':['nimrud','river-transport'],baghdad:['arrival','british-residency','tigris','nimrud-steamer'],shavarin:['farewell','hamadan'],hamadan:['shavarin','farewell'],sabians:['shuster','hawizah','baptism'],arrival:['baghdad','tigris','nimrud','nimrud-steamer'],farewell:['shavarin','hamadan','bushire']};
 const cache=new Map();
 function get(name){
- if(!cache.has(name)) cache.set(name,fetch(root+'data/'+name+'.json?v=7').then(r=>{if(!r.ok) throw Error(name);return r.json()}).catch(e=>{cache.delete(name);throw e}));
+ if(!cache.has(name)) cache.set(name,fetch(root+'data/'+name+'.json?v=8').then(r=>{if(!r.ok) throw Error(name);return r.json()}).catch(e=>{cache.delete(name);throw e}));
  return cache.get(name);
 }
 let chapters,records,terms,keys,serial=0,tracking=null;
@@ -65,19 +65,19 @@ function home(){
  '<div class="wrap home"><div class="headrow"><h2>'+t('The library','Biblioteca')+'</h2>'+action('#index',t('Browse the index','Explorar o índice')+' →')+'</div><div class="two">'+
  Object.entries(books).map(([b,o])=>'<article class="work">'+portrait(b)+'<h3>'+action('#book/'+b,o.titles[pt])+'</h3><div class="actions">'+button('#book/'+b,t('Open book','Abrir obra'))+(resume(b)||action(link(chapters[b+'-v1-c0'+(b==='layard'?1:0)].start),t('Start reading','Começar a ler')))+'</div></article>').join('')+
  '</div><div class="headrow"><h2>'+t('Shared journeys','Viagens em comum')+'</h2>'+action('#episodes',t('Episodes','Episódios')+' →')+'</div>'+episodeCards()+
- '<div class="headrow"><h2>'+artTitle+'</h2>'+action('#art',t('Browse all','Ver todas')+' →')+'</div>'+images(['kala-tul','herat-kandahar','lystra'])+'</div>';
+ '<div class="headrow"><h2>'+artTitle+'</h2>'+action('#art',t('Browse all','Ver todas')+' →')+'</div>'+images(['kala-tul','tigris','lystra'])+'</div>';
 }
 function book(b){
  let o=books[b];namePage(o.titles[pt]);
  let rows=Object.entries(chapters).filter(([,h])=>h.book===b);
  const toc=[1,2].map(v=>'<div class="volume"><div class="headrow"><h2>'+t('Volume ','Volume ')+(v===1?'I':'II')+'</h2>'+action(source(b,v),t('Original edition','Edição original')+' ↗')+'</div>'+
- action(artVolume(b,v),artTitle+' · '+inVolume(b,v).length+' →','artlink')+
+ action(artVolume(b,v),(b==='mitford'?t('Illustrations','Ilustrações'):artTitle)+' · '+inVolume(b,v).length+' →','artlink')+
  '<form data-volume="'+b+'-'+v+'" class="jump"><label>'+t('Printed page','Página impressa')+' <input name="page" required maxlength="5" size="5" placeholder="1"></label><button>'+t('Go','Ir')+' →</button></form>'+
  rows.filter(([,h])=>h.vol===v).map(([k,h])=>action(link(h.start),'<span>'+h.name[pt]+(k.endsWith('pref')?' · PT':'')+(h.preview.length?'<small>'+esc(text(h.preview[pt]))+'</small>':'')+'</span><small>'+page(h.pages)+'</small>','toc')).join('')+'</div>').join('');
  return '<div class="wrap section">'+crumb('#library',t('Library','Biblioteca'))+portrait(b)+'<h1>'+o.titles[pt]+'</h1><p class="metadata">'+(pt?'<i>'+o.titles[0]+'</i>. ':'')+o.pub+', '+o.year+'.</p><p class="lead">'+o.intro+'</p><p class="metadata">'+t('Portuguese translation','Tradução')+(b==='mitford'?t(' and translator’s notes',' e notas do tradutor'):'')+' · '+translator+'</p>'+
  '<div class="actions">'+button(link(rows.find(([,h])=>h.pages.length)[1].start),t('Start reading','Começar a ler'))+resume(b)+action('#index/all/'+b,t('Book index','Índice da obra'))+'</div>'+
  '<div class="two tocgrid">'+toc+'</div><div class="edition"><h3>'+t('About this edition','Sobre esta edição')+'</h3><p>'+
- (b==='layard'?t('Chapters I–XX, their summaries, author’s notes and the appendix are transcribed. All seven illustrations and maps are included. The original alphabetical index remains in the printed edition.','Foram transcritos os capítulos I–XX, seus sumários, as notas do autor e o apêndice. Inclui as sete ilustrações e mapas. O índice alfabético original permanece na edição impressa.')+' '+action(source(b,2,497),t('Printed index ↗','Índice impresso ↗')):t('Includes the introduction, 17 chapters, author’s notes and, in Portuguese, the translator’s preface and notes. Mitford dedicated the work to his mother. Includes 63 historical images. Consult the original for the dedication and errata.','Inclui a introdução, 17 capítulos, notas do autor e, em português, prefácio e notas do tradutor. Mitford dedicou a obra à mãe. Inclui 63 imagens históricas. A dedicatória e a errata podem ser consultadas no original.'))+'</p><p>'+method()+'</p></div><h2>'+t('Compare accounts','Comparar relatos')+'</h2>'+episodeCards()+'</div>';
+ (b==='layard'?t('Chapters I–XX, their summaries, author’s notes and the appendix are transcribed. All seven illustrations and maps are included. The original alphabetical index remains in the printed edition.','Foram transcritos os capítulos I–XX, seus sumários, as notas do autor e o apêndice. Inclui as sete ilustrações e mapas. O índice alfabético original permanece na edição impressa.')+' '+action(source(b,2,497),t('Printed index ↗','Índice impresso ↗')):t('Includes the introduction, 17 chapters, author’s notes and, in Portuguese, the translator’s preface and notes. Mitford dedicated the work to his mother. Includes 61 historical images. Consult the original for the dedication and errata.','Inclui a introdução, 17 capítulos, notas do autor e, em português, prefácio e notas do tradutor. Mitford dedicou a obra à mãe. Inclui 61 imagens históricas. A dedicatória e a errata podem ser consultadas no original.'))+'</p><p>'+method()+'</p></div><h2>'+t('Compare accounts','Comparar relatos')+'</h2>'+episodeCards()+'</div>';
 }
 const method=()=>t('Working transcription. Page ranges refer to groups of paragraphs in the original edition. Text recognition and the alignment of translations may contain errors. Check quotations against the original.','Transcrição em revisão. Os intervalos de páginas correspondem a grupos de parágrafos na edição original. Pode haver erros de reconhecimento do texto e de alinhamento da tradução. Confira as citações no original.');
 
@@ -311,6 +311,9 @@ async function render(){
  const [r,a,b,c]=parts();
  if(r==='main'){main.focus();return}
  if(/^(compare|map|notes|timeline|sources|p307|p308|reader|layard|mitford|accounts|arrival|omission|nimrud|dig|shrine|hearsay|bridge|landing)$/.test(r)){location.replace('baghdad.html'+location.hash);return}
+ if(r==='image'&&(a==='mashhad-herat'||a==='herat-kandahar')){
+  location.replace('#read/mitford/'+(a==='mashhad-herat'?'v2-c02-p0048':'v2-c03-p0024'));return;
+ }
  const job=++serial;
  tracking=null;
  languages(location.hash);
