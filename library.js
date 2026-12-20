@@ -33,7 +33,7 @@ const explanations={
 const related={nimrud:['nimrud-steamer','nineveh','archaeology'],'nimrud-steamer':['nimrud','river-transport'],baghdad:['arrival','british-residency','tigris','nimrud-steamer'],shavarin:['farewell','hamadan'],hamadan:['shavarin','farewell'],sabians:['shuster','hawizah','baptism'],arrival:['baghdad','tigris','nimrud','nimrud-steamer'],farewell:['shavarin','hamadan','bushire']};
 const cache=new Map();
 function get(name){
- if(!cache.has(name)) cache.set(name,fetch(root+'data/'+name+'.json?v=11').then(r=>{if(!r.ok) throw Error(name);return r.json()}).catch(e=>{cache.delete(name);throw e}));
+ if(!cache.has(name)) cache.set(name,fetch(root+'data/'+name+'.json?v=12').then(r=>{if(!r.ok) throw Error(name);return r.json()}).catch(e=>{cache.delete(name);throw e}));
  return cache.get(name);
 }
 let chapters,records,terms,keys,serial=0,tracking=null;
@@ -435,7 +435,7 @@ const viewKinds={
 const viewFile=(im,thumb=false)=>root+'assets/journeys/'+(thumb?'thumb/':'')+im.file+'.webp?v='+im.w+'x'+im.h;
 const viewThumb=im=>'<img src="'+viewFile(im,true)+'" width="'+im.w+'" height="'+im.h+'" loading="lazy" decoding="async" alt="'+esc(im.name[pt])+'">';
 const routeIntro=()=>action('#journey','<div>'+eyebrow(t('Historical views · 1839–1845','Vistas históricas · 1839–1845'))+'<strong>'+journeyTitle+' →</strong><span>'+
- t('Follow both travellers through 73 places in 444 illustrations from other books.','Acompanhe os dois viajantes por 73 locais em 444 ilustrações de outras obras.')+'</span></div>','journey-intro');
+ t('Follow both travellers through 73 places in 443 illustrations from other books.','Acompanhe os dois viajantes por 73 locais em 443 ilustrações de outras obras.')+'</span></div>','journey-intro');
 
 function journeyLinks(route,k,rid){
  const chapter=route.chapters[k];
@@ -464,6 +464,7 @@ async function journeys(key,id,art){
  const stops=groups.flatMap(k=>route.chapters[k].stops.map(s=>({...s,k})));
  const directory=new Map();
  for(const [code,im] of Object.entries(views)){
+  if(im.variantOf)continue;
   if(!directory.has(im.place))directory.set(im.place,[]);
   directory.get(im.place).push(code);
  }
@@ -475,7 +476,10 @@ async function journeys(key,id,art){
  if(art){
   const s=stops.find(s=>s.id===id), im=Object.hasOwn(views,art)&&views[art];
   if(!s||!im||s.place!==im.place)return bad();
-  const list=directory.get(s.place),n=list.indexOf(art),f=sources[im.source],full=viewFile(im);
+  const main=im.variantOf||art;
+  const list=directory.get(s.place),n=list.indexOf(main),f=sources[im.source],full=viewFile(im);
+  const editions=Object.entries(views).filter(([code,v])=>code!==art&&(v.variantOf||code)===main)
+   .map(([code,v])=>action('#view/'+id+'/'+code,esc(sources[v.source].edition[pt]+' · '+v.ref[pt])+' →')).join('');
   const locationName=route.places[s.place][pt],name=im.name[pt];
   const credit=[f.credit[pt],f.title,f.edition[pt],im.ref[pt],'PDF '+im.page].join(' · ');
   const cite=[locationName,name,credit,f.url].filter(Boolean).join('. ');
@@ -485,6 +489,7 @@ async function journeys(key,id,art){
    '<div class="plategrid"><div class="platenotes">'+eyebrow(viewKinds[im.kind]+' · '+(n+1)+' / '+list.length)+
    '<h1>'+esc(name)+'</h1><p class="metadata">'+esc(f.credit[pt])+'. <i>'+esc(f.title)+'</i>. '+esc(f.edition[pt])+' · '+esc(im.ref[pt])+' · PDF '+im.page+'</p>'+
    '<div class="actions">'+(f.url?action(f.url,t('Source volume ↗','Volume de origem ↗')):'')+copyBtn(cite,'#view/'+s.id+'/'+art)+'</div>'+
+   (editions?'<div class="view-story">'+eyebrow(t('Same engraving in another edition','Mesma gravura em outra edição'))+editions+'</div>':'')+
    '<div class="view-story">'+eyebrow(s.kind==='direct'?t('Travel account','Relato de viagem'):stepKinds[s.kind])+stepRefs(s.k,s)+'</div></div>'+
    '<div class="plateprint">'+zoomable(full,locationName+' · '+name,im.w,im.h)+
    '</div></div><div class="pager">'+move(n-1)+move(n+1)+'</div></div>';
@@ -498,7 +503,7 @@ async function journeys(key,id,art){
    const first=list[0],last=list.at(-1);
    return action(journeyURL(first),viewThumb(views[covers[i]])+'<div>'+eyebrow(volumeLabel(b,v))+'<h3>'+esc(books[b].titles[pt])+'</h3><p>'+t('Chapters','Capítulos')+' '+Number(first.slice(-2))+'–'+Number(last.slice(-2))+' →</p></div>','scene');
   }).join('');
-  return section(journeyTitle,'<p class="lead">'+t('Follow Layard and Mitford chapter by chapter. These 444 illustrations from eight other works show 73 places along their routes.','Siga Layard e Mitford capítulo a capítulo. Estas 444 ilustrações de outras oito obras mostram 73 locais dos dois itinerários.')+'</p>'+
+  return section(journeyTitle,'<p class="lead">'+t('Follow Layard and Mitford chapter by chapter. These 443 illustrations from eight other works show 73 places along their routes.','Siga Layard e Mitford capítulo a capítulo. Estas 443 ilustrações de outras oito obras mostram 73 locais dos dois itinerários.')+'</p>'+
    '<div class="route-filter">'+places+'</div><div class="two route-books">'+cards+'</div><p class="desc">'+t('Dates refer to the journeys. Some views depict a different period. A question mark identifies a probable stop inferred from Mitford’s account. Different editions may reproduce the same image.','As datas se referem às viagens. Algumas imagens retratam outras épocas. A interrogação indica uma etapa provável inferida do relato de Mitford. Edições distintas podem reproduzir a mesma gravura.')+'</p>',crumb('#art',artTitle));
  }
  const c=route.chapters[key],h=chapters[key],i=groups.indexOf(key);
