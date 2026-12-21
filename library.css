@@ -286,6 +286,8 @@ body.library{min-height:100vh;display:flex;flex-direction:column}
 .about-top p:not(.eyebrow){font:clamp(1.18rem,1.72vw,1.52rem)/1.5 Text,Georgia,serif;max-width:43ch}
 .about-link{display:inline-flex;align-items:center;gap:.65em;font:600 1rem/1.4 UI,sans-serif;margin-top:1.35rem}
 .about-link span{font-size:1.28em}
+.about-body address .about-link{max-width:100%;margin-top:1rem}
+.about-body address .about-link span{font-size:1rem;overflow-wrap:anywhere;text-decoration:underline;text-decoration-thickness:1px}
 .about-top figure{margin:0;text-align:center}
 .about-top>a{display:block}
 .about-top img{display:block;width:100%;height:auto}
