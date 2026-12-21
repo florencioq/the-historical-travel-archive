@@ -61,7 +61,7 @@ const copyBtn=(s,href)=>'<button class="copy" data-copy="'+esc(s)+'" data-link="
 const eyebrow=s=>'<div class="eyebrow">'+s+'</div>';
 const img=(id,alt='')=>'<img src="'+root+'assets/'+id+'.jpg" alt="'+esc(alt)+'" loading="lazy">';
 const section=(title,body,pre='')=>'<div class="wrap section">'+pre+'<h1>'+title+'</h1>'+body+'</div>';
-const searchBox=(s='')=>'<form class="searchbox" role="search"><input name="q" type="search" maxlength="140" aria-label="'+t('Search books and index','Pesquisar nas obras e no índice')+'" placeholder="'+t('Search books and index','Pesquisar nas obras e no índice')+'" value="'+esc(s)+'" required><button>'+t('Search','Pesquisar')+'</button></form>';
+const searchBox=(s='')=>'<form class="searchbox" role="search"><input name="q" type="search" maxlength="140" aria-label="'+t('Search books and index','Pesquisar nas obras e no índice')+'" placeholder="'+t('Books and index','Obras e índice')+'" value="'+esc(s)+'" required><button>'+t('Search','Pesquisar')+'</button></form>';
 const episodeCards=()=>'<div class="two">'+episodes.map(([url,id,title,date,image],i)=>action(url+'.html',img(image)+'<div>'+eyebrow('0'+(i+1)+' &nbsp; · &nbsp; '+date)+'<h3>'+title+' →</h3></div>','scene')).join('')+'</div>';
 const portrait=b=>'<div class="face '+b+'"><div class="portrait">'+img(books[b].portrait||b)+'</div><div>'+eyebrow(books[b].year+' &nbsp; · &nbsp; '+t('Two volumes','Dois volumes'))+'<strong>'+books[b].name+'</strong></div></div>';
 function resume(b){
@@ -70,10 +70,10 @@ function resume(b){
 }
 function home(){
  namePage(t('Library','Biblioteca'));
- return '<div class="vista"><div class="vista-art"></div><div class="wrap">'+eyebrow(t('Travel writing &nbsp; / &nbsp; 19th century','Literatura de viagem &nbsp; / &nbsp; Século XIX'))+'<h1>'+t('Two travellers, <em>one road</em>','Dois viajantes, <em>uma estrada</em>')+'</h1><p>'+t('Layard and Mitford travelled together as far as Persia. Read their accounts and follow Layard back to Nineveh in English or Portuguese.','Layard e Mitford viajaram juntos até a Pérsia. Leia os dois relatos e acompanhe a volta de Layard a Nínive em português ou inglês.')+'</p>'+searchBox()+action('#image/hamadan','Hamadan · E. Flandin, 1840','credit')+'</div></div>'+
- '<div class="wrap home"><div class="headrow"><h2>'+t('The library','Biblioteca')+'</h2>'+action('#index',t('Browse the index','Explorar o índice')+' →')+'</div><div class="two works">'+
+ return '<div class="vista"><div class="vista-art"></div><div class="wrap">'+eyebrow(t('Original texts &amp; translations','Textos originais e traduções'))+'<h1>'+t('A library of <em>travel writing</em>','Biblioteca <em>de viagens</em>')+'</h1><p>'+t('Read travel accounts in English and Portuguese. Trace the routes on historical maps and see the places travellers visited in prints from the period.','Leia relatos de viagem em português e inglês. Siga as rotas em mapas históricos e veja os lugares visitados em gravuras da época.')+'</p>'+searchBox()+action('#image/hamadan','Hamadan · E. Flandin, 1840','credit')+'</div></div>'+
+ '<div class="wrap home"><div class="headrow"><h2>'+t('Books','Obras')+'</h2>'+action('#index',t('Browse the index','Explorar o índice')+' →')+'</div><div class="two works">'+
  Object.entries(books).map(([b,o])=>'<article class="work">'+portrait(b)+'<h3>'+action('#book/'+b,o.titles[pt])+'</h3>'+(o.credit?'<small>'+o.credit+'</small>':'')+'<div class="actions">'+button('#book/'+b,t('Open book','Abrir obra'))+(resume(b)||action(firstReading(b),t('Start reading','Começar a ler')))+'</div></article>').join('')+
- '</div>'+routeIntro()+'<div class="headrow"><h2>'+t('Shared journeys','Viagens em comum')+'</h2>'+action('#episodes',t('Episodes','Episódios')+' →')+'</div>'+episodeCards()+
+ '</div>'+routeIntro()+'<div class="headrow"><h2>'+t('Selected episodes','Episódios em destaque')+'</h2>'+action('#episodes',t('Episodes','Episódios')+' →')+'</div>'+episodeCards()+
  '<div class="headrow"><h2>'+artTitle+'</h2>'+action('#art',t('Browse all','Ver todas')+' →')+'</div>'+images(['kala-tul','tigris','lystra'])+'</div>';
 }
 function book(b){
@@ -170,7 +170,7 @@ function artPage(b,v,kind){
    action('#book/'+book,t('Open book','Abrir obra')+' →')+'</div>'+images(list.map(p=>p.id));
  }
  if(!selected&&!type)body+='<h2>'+t('Related images','Imagens de contexto')+'</h2>'+images(Object.keys(gallery).filter(k=>!gallery[k][4]));
- return section(artTitle,'<p class="desc">'+t('Explore the original illustrations in the six volumes. Open an image to enlarge it, see its source or read the related passage.','Explore as ilustrações originais dos seis volumes. Abra uma imagem para ampliá-la, consultar a fonte ou ler a passagem relacionada.')+'</p>'+body);
+ return section(artTitle,'<p class="desc">'+t('Explore the original illustrations in the collection. Open an image to enlarge it, see its source or read the related passage.','Explore as ilustrações originais das obras do acervo. Abra uma imagem para ampliá-la, consultar a fonte ou ler a passagem relacionada.')+'</p>'+body);
 }
 function zoomable(src,alt,w,h){
  const size=w&&h?' width="'+w+'" height="'+h+'"':'';
@@ -449,7 +449,7 @@ const viewKinds={
 const viewFile=(im,thumb=false)=>root+'assets/journeys/'+(thumb?'thumb/':'')+im.file+'.webp?v='+im.w+'x'+im.h;
 const viewThumb=im=>'<img src="'+viewFile(im,true)+'" width="'+im.w+'" height="'+im.h+'" loading="lazy" decoding="async" alt="'+esc(im.name[pt])+'">';
 const routeIntro=()=>action('#journey','<div>'+eyebrow(t('Historical views · 1839–1845','Vistas históricas · 1839–1845'))+'<strong>'+journeyTitle+' →</strong><span>'+
- t('Follow both travellers through 73 places in 443 illustrations from other books.','Acompanhe os dois viajantes por 73 locais em 443 ilustrações de outras obras.')+'</span></div>','journey-intro');
+ t('Explore 73 places through 443 illustrations from other books.','Explore 73 lugares em 443 ilustrações de outras obras.')+'</span></div>','journey-intro');
 
 function journeyLinks(route,k,rid){
  const chapter=route.chapters[k];
@@ -517,7 +517,7 @@ async function journeys(key,id,art){
    const first=list[0],last=list.at(-1);
    return action(journeyURL(first),viewThumb(views[covers[i]])+'<div>'+eyebrow(volumeLabel(b,v))+'<h3>'+esc(books[b].titles[pt])+'</h3><p>'+t('Chapters','Capítulos')+' '+Number(first.slice(-2))+'–'+Number(last.slice(-2))+' →</p></div>','scene');
   }).join('');
-  return section(journeyTitle,'<p class="lead">'+t('Follow Layard and Mitford chapter by chapter. These 443 illustrations from eight other works show 73 places along their routes.','Siga Layard e Mitford capítulo a capítulo. Estas 443 ilustrações de outras oito obras mostram 73 locais dos dois itinerários.')+'</p>'+
+  return section(journeyTitle,'<p class="lead">'+t('Explore the routes chapter by chapter. The selection brings together 443 illustrations of 73 places from eight other works.','Siga os itinerários capítulo a capítulo. A seleção reúne 443 ilustrações de 73 lugares, extraídas de outras oito obras.')+'</p>'+
    '<div class="route-filter">'+places+'</div><div class="two route-books">'+cards+'</div><p class="desc">'+t('Dates refer to the journeys. Some views depict a different period. A question mark identifies a probable stop inferred from Mitford’s account. Different editions may reproduce the same image.','As datas se referem às viagens. Algumas imagens retratam outras épocas. A interrogação indica uma etapa provável inferida do relato de Mitford. Edições distintas podem reproduzir a mesma gravura.')+'</p>',crumb('#art',artTitle));
  }
  const c=route.chapters[key],h=chapters[key],i=groups.indexOf(key);

@@ -278,3 +278,36 @@ body.library{min-height:100vh;display:flex;flex-direction:column}
  .zoom-controls button{padding:0 .5rem}
  .zoom-controls output{min-width:3.5em}
 }
+
+/* About the archive */
+.about-top{display:grid;grid-template-columns:44fr 51fr;gap:5%;align-items:center;padding-block:clamp(2.2rem,4vw,4.5rem)}
+.about-top figcaption span{margin:0 .4em}
+.about-top h1{font-size:clamp(2.9rem,5.5vw,5.2rem);color:var(--green);margin:.25em 0}
+.about-top p:not(.eyebrow){font:clamp(1.18rem,1.72vw,1.52rem)/1.5 Text,Georgia,serif;max-width:43ch}
+.about-link{display:inline-flex;align-items:center;gap:.65em;font:600 1rem/1.4 UI,sans-serif;margin-top:1.35rem}
+.about-link span{font-size:1.28em}
+.about-top figure{margin:0;text-align:center}
+.about-top>a{display:block}
+.about-top img{display:block;width:100%;height:auto}
+.about-top img{outline:1px solid #87694870;outline-offset:-6px}
+.about-top p:not(.eyebrow){text-wrap:pretty}
+.about-top figcaption{color:var(--faint);font:.86rem/1.5 UI,sans-serif;margin-top:.5rem}
+.about-top figcaption span:last-child{color:var(--rust);font-size:1.1rem}
+.about-body{padding-bottom:2.5rem}
+.about-body section{display:grid;grid-template-columns:29% minmax(0,40em);gap:6%;border-top:1px solid var(--line);padding-block:clamp(2rem,3.5vw,3.3rem);font:1.22rem/1.65 Text,Georgia,serif;scroll-margin-top:1rem}
+.about-body h2{color:var(--green);font-size:clamp(2.1rem,3vw,2.9rem);letter-spacing:-.025em}
+.about-body p+p{margin-top:1em}
+.about-body b{font:600 .8em UI,sans-serif}
+.library .about-body p a{text-decoration:underline;text-decoration-thickness:1px;text-decoration-color:var(--green)}
+.about-note{font:1rem/1.6 UI,sans-serif;border-left:2px solid var(--rust);padding-left:1.1rem}
+.about-body blockquote{color:var(--green);font:italic 1.72rem/1.42 Text,Georgia,serif;margin:1.2em 0;text-wrap:balance}
+@media(max-width:760px){
+ .about-top,.about-body section{grid-template-columns:1fr;gap:1rem}
+ .about-top{padding:2.3rem 0 1.6rem}
+ .about-top figure{max-width:510px;margin:auto}
+ .about-top h1{font-size:clamp(2.6rem,10vw,3.55rem)}
+ .about-top figcaption{font-size:.78rem}
+ .about-top p:not(.eyebrow){max-width:none}
+ .about-body section{font-size:1.12rem}
+ .about-body blockquote{font-size:1.45rem}
+}
