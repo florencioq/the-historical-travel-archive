@@ -42,13 +42,25 @@ const explanations={
 const related={nimrud:['nimrud-steamer','nineveh','archaeology'],'nimrud-steamer':['nimrud','river-transport'],baghdad:['arrival','british-residency','tigris','nimrud-steamer'],shavarin:['farewell','hamadan'],hamadan:['shavarin','farewell'],sabians:['shuster','hawizah','baptism'],arrival:['baghdad','tigris','nimrud','nimrud-steamer'],farewell:['shavarin','hamadan','bushire']};
 const cache=new Map();
 function get(name){
- if(!cache.has(name)) cache.set(name,fetch(root+'data/'+name+'.json?v=24').then(r=>{if(!r.ok) throw Error(name);return r.json()}).catch(e=>{cache.delete(name);throw e}));
+ if(!cache.has(name)) cache.set(name,fetch(root+'data/'+name+'.json?v=26').then(r=>{if(!r.ok) throw Error(name);return r.json()}).catch(e=>{cache.delete(name);throw e}));
  return cache.get(name);
 }
-let chapters,records,terms,keys,serial=0,tracking=null;
+let chapters,records,terms,keys,places,serial=0,tracking=null;
+let annotations={sources:{},notes:{},calls:{},merged:{}};
 const idMap=new Map(),byRecord=[];
 const vol=n=>t('Vol. ','Vol. ')+(n===1?'I':'II'),page=p=>p.length?(p[0]===p[1]?'p. '+p[0]:'pp. '+p.join('–')):'';
 const link=i=>'#read/'+chapters[records[i][0]].book+'/'+records[i][1];
+const recordKey=i=>chapters[records[i][0]].book+'/'+records[i][1];
+// Some notes serve only Portuguese readers. English pages leave them out unless linked directly.
+const onlyPortuguese=i=>!pt&&records[i][2]==='tn'&&!annotations.notes[recordKey(i)];
+function loadNotes(data,rows){
+ annotations=data;places=rows;
+ for(const k of keys){
+  terms[k].hits=terms[k].hits.filter(i=>!onlyPortuguese(i));
+  if(!terms[k].hits.length)delete terms[k];
+ }
+ keys=keys.filter(k=>terms[k]);
+}
 const label=i=>{let [c,,kind,p]=records[i],h=chapters[c];return [books[h.book].short,vol(h.vol),h.name[pt],page(p),kind==='tn'?t('Translator’s note','Nota do tradutor'):kind==='n'?t('Author’s note','Nota do autor'):''].filter(Boolean).join(' · ')};
 const site='The Historical Travel Archive';
 const namePage=s=>{document.title=s+' · '+site};
@@ -86,10 +98,10 @@ function book(b){
  '<form data-volume="'+b+'-'+v+'" class="jump"><label>'+t('Printed page','Página impressa')+' <input name="page" required maxlength="5" size="5" placeholder="1"></label><button>'+t('Go','Ir')+' →</button></form>'+
  rows.filter(([,h])=>h.vol===v).map(([k,h])=>action(link(h.start),'<span>'+h.name[pt]+(k.endsWith('pref')?' · PT':'')+(h.preview.length?'<small>'+esc(text(h.preview[pt]))+'</small>':'')+'</span><small>'+page(h.pages)+'</small>','toc')).join('')+'</div>').join('');
  return '<div class="wrap section">'+crumb('#library',t('Library','Biblioteca'))+portrait(b)+'<h1>'+o.titles[pt]+'</h1><p class="metadata">'+(pt?'<i>'+o.titles[0]+'</i>. ':'')+o.pub+', '+o.year+'.</p><p class="lead">'+o.intro+'</p>'+(credit?'<p class="metadata">'+credit+'</p>':'')+
- '<div class="actions">'+button(b==='nineveh'?firstReading(b):link(rows.find(([,h])=>h.pages.length)[1].start),t('Start reading','Começar a ler'))+resume(b)+action('#index/all/'+b,t('Book index','Índice da obra'))+'</div>'+
+ '<div class="actions">'+button(b==='nineveh'?firstReading(b):link(rows.find(([,h])=>h.pages.length)[1].start),t('Start reading','Começar a ler'))+resume(b)+action('#index/all/'+b,t('Book index','Índice da obra'))+(b==='nineveh'?'':action('#annotations/all/'+b,notesTitle))+'</div>'+
  (b==='mitford'?routeMap():'')+
  '<div class="two tocgrid">'+toc+'</div><div class="edition"><h3>'+t('About this edition','Sobre esta edição')+'</h3><p>'+
- (b==='nineveh'?t('The 1849 edition includes 21 chapters, preliminary material, three appendices and a printed index. Part II restarts the chapter numbering. The gallery includes both leaves of double plates and details for checking inscriptions. The map comes from the third edition held by Smithsonian Libraries.','A edição de 1849 inclui 21 capítulos, textos preliminares, três apêndices e o índice remissivo original. A numeração recomeça na segunda parte. A galeria inclui as duas folhas das pranchas duplas e recortes para conferir inscrições. O mapa vem da terceira edição do acervo da Smithsonian Libraries.'):b==='layard'?t('Chapters I–XX, their summaries, author’s notes and the appendix are transcribed. All seven illustrations and maps are included. The original alphabetical index remains in the printed edition.','Foram transcritos os capítulos I–XX, seus sumários, as notas do autor e o apêndice. Inclui as sete ilustrações e mapas. O índice alfabético original permanece na edição impressa.')+' '+action(source(b,2,497),t('Printed index ↗','Índice impresso ↗')):t('Includes the introduction, 17 chapters, author’s notes and, in Portuguese, the translator’s preface and notes. Mitford dedicated the work to his mother. Includes 61 historical images. Consult the original for the dedication and errata.','Inclui a introdução, 17 capítulos, notas do autor e, em português, prefácio e notas do tradutor. Mitford dedicou a obra à mãe. Inclui 61 imagens históricas. A dedicatória e a errata podem ser consultadas no original.'))+'</p><p>'+method()+'</p></div>'+(o.journey?'<h2>'+t('Compare accounts','Comparar relatos')+'</h2>'+episodeCards():'<h2>'+t('Explore further','Continue a leitura')+'</h2>'+chips(['nineveh','nimrud','mosul','tigris'])+action('#book/layard',books.layard.titles[pt]+' →'))+'</div>';
+ (b==='nineveh'?t('The 1849 edition includes 21 chapters, preliminary material, three appendices and a printed index. Part II restarts the chapter numbering. The gallery includes both leaves of double plates and details for checking inscriptions. The map comes from the third edition held by Smithsonian Libraries.','A edição de 1849 inclui 21 capítulos, textos preliminares, três apêndices e o índice remissivo original. A numeração recomeça na segunda parte. A galeria inclui as duas folhas das pranchas duplas e recortes para conferir inscrições. O mapa vem da terceira edição do acervo da Smithsonian Libraries.'):b==='layard'?t('Chapters I–XX, their summaries, author’s notes and the appendix are transcribed. All seven illustrations and maps are included. The original alphabetical index remains in the printed edition.','Foram transcritos os capítulos I–XX, seus sumários, as notas do autor e o apêndice. Inclui as sete ilustrações e mapas. O índice alfabético original permanece na edição impressa.')+' '+action(source(b,2,497),t('Printed index ↗','Índice impresso ↗')):t('Includes the introduction, 17 chapters, author’s notes, translator’s notes and, in Portuguese, the translator’s preface. Mitford dedicated the work to his mother. Includes 61 historical images. Consult the original for the dedication and errata.','Inclui a introdução, 17 capítulos, notas do autor e, em português, prefácio e notas do tradutor. Mitford dedicou a obra à mãe. Inclui 61 imagens históricas. A dedicatória e a errata podem ser consultadas no original.'))+'</p><p>'+method()+'</p></div>'+(o.journey?'<h2>'+t('Compare accounts','Comparar relatos')+'</h2>'+episodeCards():'<h2>'+t('Explore further','Continue a leitura')+'</h2>'+chips(['nineveh','nimrud','mosul','tigris'])+action('#book/layard',books.layard.titles[pt]+' →'))+'</div>';
 }
 const method=()=>t('Working transcription. Page ranges refer to groups of paragraphs in the original edition. Text recognition and the alignment of translations may contain errors. Check quotations against the original.','Transcrição em revisão. Os intervalos de páginas correspondem a grupos de parágrafos na edição original. Pode haver erros de reconhecimento do texto e de alinhamento da tradução. Confira as citações no original.');
 
@@ -98,6 +110,7 @@ const matches=(s,k)=>!s||[...terms[k].name,...terms[k].alias].some(a=>fold(a).in
 function indexPage(cat='all',b='all',q=''){
  namePage(t('Index','Índice'));
  return section(t('Shared index','Índice geral'),'<p class="desc">'+t('Selected names and subjects across the collection. Counts include notes and matches in either language. Spelling matches are a starting point for reading in context.','Seleção de nomes e temas nas três obras. A contagem inclui notas e ocorrências em qualquer idioma. Consulte o contexto para confirmar a identificação.')+'</p>'+
+ '<div class="actions">'+action('#annotations',notesTitle+' →')+action('#annotations/places',placesTitle+' →')+'</div>'+
  '<div class="filters"><input id="filter" type="search" placeholder="'+t('Filter by name or spelling','Filtrar por nome ou grafia')+'" aria-label="'+t('Filter','Filtrar')+'" value="'+esc(q)+'">'+bookSelect(b)+'</div>'+
  '<div class="pills">'+Object.entries({all:t('All','Tudo'),...cats}).map(([id,n])=>action('#index/'+id+'/'+b,n,id===cat?'on':'')).join('')+'</div><div id="entries">'+entries(cat,b,q)+'</div>');
 }
@@ -347,7 +360,7 @@ async function search(s='',b='all',p){
 function inline(s,b){
  return esc(s).replace(/\[([^\n]+?)\]\{lang=([a-z]+)\}/g,'<span lang="$2">$1</span>').replace(/\*([^*\n]+)\*/g,'<i>$1</i>').replace(/\[\^([\w-]+)\]/g,(_,id)=>{
   let i=idMap.get(b+'/'+id);
-  return '<sup>'+action(link(i),(records[i][2]==='tn'?'NT ':'')+(chapters[records[i][0]].numbers?.[id]??Number(id.match(/\d+$/)[0])),'fn')+'</sup>';
+  return '<sup>'+action(link(i),(records[i][2]==='tn'?t('TN ','NT '):'')+(chapters[records[i][0]].numbers?.[id]??Number(id.match(/\d+$/)[0])),records[i][2]==='tn'?'fn tn':'fn')+'</sup>';
  });
 }
 function format(s,b){
@@ -356,6 +369,70 @@ function format(s,b){
   return '<p'+(block.startsWith('> ')?' class="quote"':'')+'>'+inline(block.replace(/^> /gm,''),b).replaceAll('\n','<br>')+'</p>';
  }).join('');
 }
+// The published English text stays untouched. Calls are placed while the page is drawn.
+function marked(b,rid,s){
+ let out='',last=0;
+ for(const [end,note] of annotations.calls[b+'/'+rid]||[]){out+=s.slice(last,end)+'[^'+note+']';last=end}
+ return out+s.slice(last);
+}
+const notesTitle=t('Translator’s Notes','Notas do tradutor'),placesTitle=t('Places in the notes','Lugares nas notas');
+const noteKinds={
+ correction:t('Correction','Correção'),place:t('Place','Lugar'),person:t('Person','Pessoa'),
+ reference:t('Reference','Referência'),glossary:t('Glossary','Glossário'),note:t('Context','Contexto')
+};
+const certainties={probable:t('Probable','Provável'),possible:t('Possible','Possível'),undetermined:t('Not confirmed','Não confirmado')};
+const placeKinds={
+ city:t('City','Cidade'),town:t('Town','Cidade'),village:t('Village','Povoado'),river:t('River','Rio'),lake:t('Lake','Lago'),
+ island:t('Island','Ilha'),mountains:t('Mountains','Montanhas'),pass:t('Mountain pass','Passo de montanha'),
+ district:t('District','Distrito'),square:t('Square','Praça'),shrine:t('Shrine','Santuário')
+};
+const relations={visited:t('On the route','No percurso'),seen:t('Seen from the route','Avistado do percurso'),mentioned:t('Mentioned','Citado')};
+const countries={
+ AF:t('Afghanistan','Afeganistão'),AL:t('Albania','Albânia'),BG:t('Bulgaria','Bulgária'),HR:t('Croatia','Croácia'),IL:t('Israel','Israel'),
+ IN:t('India','Índia'),IQ:t('Iraq','Iraque'),IR:t('Iran','Irã'),IT:t('Italy','Itália'),LB:t('Lebanon','Líbano'),LK:t('Sri Lanka','Sri Lanka'),
+ ME:t('Montenegro','Montenegro'),MK:t('North Macedonia','Macedônia do Norte'),PK:t('Pakistan','Paquistão'),PS:t('West Bank','Cisjordânia'),
+ SI:t('Slovenia','Eslovênia'),SY:t('Syria','Síria'),TR:t('Turkey','Turquia')
+};
+const notesIntro=()=>'<p class="desc">'+t('Notes by '+translator+', the Brazilian Portuguese translator, adapted for readers of the English original. They are not part of the historical text.','Notas de '+translator+', tradutor da obra. Não fazem parte do texto histórico.')+' '+action('about.html#notes',t('About the notes','Sobre as notas'))+'</p>';
+const annotationPills=on=>'<div class="pills">'+Object.entries({all:t('All','Todas'),...noteKinds,places:placesTitle}).map(([id,n])=>action('#annotations/'+id,n,id===on?'on':'')).join('')+'</div>';
+async function annotationsPage(kind='all',b='all',p){
+ namePage(notesTitle);
+ const list=records.map((r,i)=>i).filter(i=>records[i][2]==='tn'&&!onlyPortuguese(i)&&(kind==='all'||(annotations.notes[recordKey(i)]?.kind||'note')===kind));
+ return section(notesTitle,notesIntro()+annotationPills(kind)+await results(list,'#annotations/'+kind,b,p,[]),crumb('#index',t('Index','Índice')));
+}
+function placesPage(){
+ namePage(placesTitle);
+ const rows=Object.entries(places).sort((x,y)=>x[1].name[pt].localeCompare(y[1].name[pt],pt?'pt-BR':'en'));
+ return section(placesTitle,'<p class="desc">'+t('Modern names for places as they are spelled in Mitford’s account.','Nomes atuais dos lugares, ao lado da grafia usada por Mitford.')+'</p>'+annotationPills('places')+eyebrow(rows.length+' '+t('places','lugares'))+
+  '<div class="directory">'+rows.map(([k,o])=>action('#place/'+k,'<span>'+esc(o.name[pt])+(o.certainty?' ?':'')+'</span><small>'+esc([...new Set(o.forms.flatMap(f=>f.original))].join(', '))+'</small>')).join('')+'</div><p class="metadata">'+t('? · Probable or unconfirmed identification.','? · Identificação provável ou não confirmada.')+'</p>',crumb('#index',t('Index','Índice')));
+}
+function placePage(slug){
+ const o=places[slug],name=esc(o.name[pt]);
+ namePage(o.name[pt]);
+ const spellings=[...new Set(o.forms.flatMap(f=>f.original))];
+ const position=o.geonames?action('https://www.openstreetmap.org/?mlat='+o.lat+'&mlon='+o.lon+'#map=9/'+o.lat+'/'+o.lon,o.lat.toFixed(3)+', '+o.lon.toFixed(3)+' ↗')+' · '+action('https://www.geonames.org/'+o.geonames+'/','GeoNames ↗'):t('No verified coordinates recorded.','Sem coordenadas verificadas.');
+ const rows=[
+  [t('In Mitford','Em Mitford'),spellings.map(esc).join(', ')],
+  [t('Type','Tipo'),placeKinds[o.type]],
+  [t('Country','País'),o.countries.map(c=>countries[c]).join(', ')],
+  [t('Identification','Identificação'),o.certainty?certainties[o.certainty]:t('Given in the translator’s note','Indicada na nota do tradutor')],
+  [t('Position','Posição'),position]
+ ];
+ return section(name,'<div class="table"><table class="place">'+rows.map(([a,b])=>'<tr><th scope="row">'+a+'</th><td>'+b+'</td></tr>').join('')+'</table></div>'+
+  '<h2>'+t('Passages','Trechos')+'</h2><div class="actions placerefs">'+o.forms.map(f=>{
+   const i=idMap.get('mitford/'+f.note);
+   return action(link(i),esc(label(i))+' · '+relations[f.relation]+' →');
+  }).join('')+'</div>'+(o.mapStop?'<div class="actions">'+action(root+'mitford-map.html?lang='+t('en','pt-BR')+'#stop-'+o.mapStop,t('Mitford’s map','Mapa de Mitford')+' →')+'</div>':''),crumb('#annotations/places',placesTitle));
+}
+function noteExtras(meta){
+ const type=pt?'':[meta.kind==='note'?'':noteKinds[meta.kind],certainties[meta.certainty]].filter(Boolean).join(' · ');
+ const refs=pt?'':(meta.sources||[]).map(k=>'<a href="'+esc(annotations.sources[k][1])+'">'+inline(annotations.sources[k][0])+' ↗</a>').join('; ');
+ return [type?'<p class="tntype">'+type+'</p>':'',
+  (refs?'<p class="tnsource">'+(meta.sources.length>1?'Sources':'Source')+': '+refs+'</p>':'')+
+  (meta.place?'<p class="tnsource">'+action('#place/'+meta.place,t('Place record','Ficha do lugar')+' →')+'</p>':'')];
+}
+const notesHidden=()=>stash('tn')==='hide';
+const toggleText=()=>notesHidden()?t('Show translator’s notes','Mostrar notas do tradutor'):t('Hide translator’s notes','Ocultar notas do tradutor');
 function languages(hash){$$('.langbar a,.swap').forEach(a=>a.hash=hash)}
 document.addEventListener('click',ev=>{
  const a=ev.target.closest('a');
@@ -388,14 +465,21 @@ async function reader(b,id){
  const credit=creditLine(b);
  let cs=Object.keys(chapters).filter(k=>chapters[k].book===b),n=cs.indexOf(c);
  let back={},items=[],subjectCounts={};
+ // An author's note can itself carry a translator's note.
+ function gather(i){
+  const rid=records[i][1],calls=(pt?'':marked(b,rid,data[rid][0]))+data[rid][1];
+  for(const m of calls.matchAll(/\[\^([\w-]+)\]/g)){
+   const j=idMap.get(b+'/'+m[1]);
+   if(back[j]!==undefined||(onlyPortuguese(j)&&j!==target))continue;
+   back[j]=i;items.push(j);gather(j);
+  }
+ }
  const options=cs.map(k=>'<option value="'+link(chapters[k].start)+'"'+(k===c?' selected':'')+'>'+vol(chapters[k].vol)+' · '+chapters[k].name[pt]+'</option>').join('');
  for(let i=h.start;i<h.end;i++){
   const [,rid,kind]=records[i];
   if(kind==='n'||kind==='tn')continue;
   items.push(i);
-  let notes=new Set();
-  for(const m of data[rid][1].matchAll(/\[\^([\w-]+)\]/g))notes.add(idMap.get(b+'/'+m[1]));
-  for(let j of notes){back[j]=i;items.push(j)}
+  gather(i);
  }
  const row=i=>{
   const [,rid,kind,pg]=records[i],pair=data[rid],note=['n','tn'].includes(kind);
@@ -403,13 +487,16 @@ async function reader(b,id){
   const arts=byRecord[i],e=episodes.find(x=>arts.includes(x[1]));
   arts.forEach(k=>subjectCounts[k]=(subjectCounts[k]||0)+1);
   const language=pt||!pair[0]?'pt-BR':'en';
-  let textHTML='<div lang="'+language+'" class="column">'+format(pair[pt]||pair[1],b)+'</div>';
-  const foreign=!pt&&kind==='tn';
+  let textHTML='<div lang="'+language+'" class="column">'+format(pt||!pair[0]?pair[1]:marked(b,rid,pair[0]),b)+'</div>';
+  const foreign=onlyPortuguese(i),meta=annotations.notes[b+'/'+rid];
+  if(meta){const [before,after]=noteExtras(meta);textHTML=before+textHTML+after}
   if(foreign)textHTML='<details class="translated"'+(target===i?' open':'')+'><summary>Português · '+translator+'</summary>'+textHTML+'</details>';
+  const joined=foreign&&idMap.get(b+'/'+annotations.merged[b+'/'+rid]);
+  if(joined)textHTML+='<p class="tnsource">'+action(link(joined),'In English, this note forms part of another →')+'</p>';
   const destination=h.targets?.[rid];
   if(destination)textHTML+=action(destination,(destination.startsWith('#image/')?t('View image','Ver imagem'):t('Read chapter','Ler capítulo'))+' →','artlink');
   const original=h.scans?.[rid]||pg[0];
-  const citation=o.name+'. '+o.titles[0]+'. '+o.pub+', '+o.year+'. '+label(i)+' ['+rid+']'+(pt||!pair[0]?' · '+(o.credit||'Trad. '+translator):'');
+  const citation=o.name+'. '+o.titles[0]+'. '+o.pub+', '+o.year+'. '+label(i)+' ['+rid+']'+(pt||!pair[0]?' · '+(o.credit||'Trad. '+translator):kind==='tn'?' · '+translator:'');
   return '<article class="pass '+kind+(target===i?' selected':'')+'" id="'+rid+'">'+
    '<div class="loc">'+action(link(i),(page(pg)||(b==='nineveh'?'PDF '+original:'PT'))+' &nbsp; § '+(note?heading+' ':'')+(h.numbers?.[rid]??(b==='nineveh'?i-h.start+1:Number(rid.match(/\d+$/)?.[0]||1))))+
    (note?action(link(back[i]),'↩ '+t('Return to text','Voltar ao texto')):'')+
@@ -421,7 +508,7 @@ async function reader(b,id){
  const move=val=>cs[val]?action(link(chapters[cs[val]].start),(val<n?'← ':'')+vol(chapters[cs[val]].vol)+' · '+chapters[cs[val]].name[pt]+(val>n?' →':'')):action('#book/'+b,t('Contents','Sumário'));
  return '<div class="readbar"><div class="wrap">'+action('#book/'+b,'← '+o.short)+'<select id="chap" aria-label="'+t('Chapter','Capítulo')+'">'+options+'</select><a class="swap" href="'+(pt?'../':'pt/')+'index.html" hreflang="'+(pt?'en':'pt-BR')+'" title="'+(pt?'English':'Português')+'">'+t('PT','EN')+'</a><button data-size="-1" aria-label="'+t('Smaller text','Diminuir texto')+'">A−</button><button data-size="1" aria-label="'+t('Larger text','Aumentar texto')+'">A+</button><archive-theme></archive-theme></div></div>'+
  '<div class="wrap section reader"><div class="titleblock">'+eyebrow(o.name+' · '+vol(h.vol))+'<h1>'+title+'</h1><p class="metadata">'+o.titles[pt]+' · '+o.year+(credit?'<br>'+credit:'')+'</p>'+
- journeyLinks(route,c)+'<details class="topics"><summary>'+t('Chapter index','Índice do capítulo')+'</summary>'+chips(Object.keys(subjectCounts).sort((a,b)=>subjectCounts[b]-subjectCounts[a]))+'</details></div>'+
+ journeyLinks(route,c)+'<details class="topics"><summary>'+t('Chapter index','Índice do capítulo')+'</summary>'+chips(Object.keys(subjectCounts).sort((a,b)=>subjectCounts[b]-subjectCounts[a]))+'</details>'+(items.some(i=>records[i][2]==='tn')?'<button type="button" class="tn-toggle">'+toggleText()+'</button>':'')+'</div>'+
  html+'<div class="pager">'+move(n-1)+move(n+1)+'</div><p class="desc">'+method()+'</p></div>';
 }
 
@@ -567,18 +654,19 @@ async function render(){
  const job=++serial;
  tracking=null;
  languages(location.hash);
- let active=({book:'library',read:'library',entry:'index',image:'art',journey:'art',view:'art'})[r]||r||'library';
+ let active=({book:'library',read:'library',entry:'index',image:'art',journey:'art',view:'art',annotations:'index',place:'index'})[r]||r||'library';
  for(const el of $$('nav a'))if(el.dataset.nav===active)el.setAttribute('aria-current','page');else el.removeAttribute('aria-current');
  main.setAttribute('aria-busy','true');
  let body,read=false;
  try{
   if(!terms){
-   const [data,rows]=await Promise.all([get('catalog'),get('plates')]);
+   const [data,rows,notes,lands]=await Promise.all([get('catalog'),get('plates'),get('translator-notes'),get('places')]);
    if(job!==serial)return;
    ({chapters,terms,records}=data);
    loadPlates(rows);
    keys=Object.keys(terms).sort((x,y)=>terms[x].name[pt].localeCompare(terms[y].name[pt],pt?'pt-BR':'en'));
    records.forEach(([k,id],i)=>{idMap.set(chapters[k].book+'/'+id,i);byRecord[i]=[]});
+   loadNotes(notes,lands);
    keys.forEach(k=>terms[k].hits.forEach(i=>byRecord[i].push(k)));
   }
   const scope=Object.hasOwn(books,b)?b:'all';
@@ -588,6 +676,8 @@ async function render(){
   else if(r==='index')body=indexPage(Object.hasOwn(cats,a)?a:'all',scope,c);
   else if(r==='entry'&&Object.hasOwn(terms,a))body=await entry(a,scope,c);
   else if(r==='search')body=await search(a,scope,c);
+  else if(r==='annotations')body=a==='places'?placesPage():await annotationsPage(Object.hasOwn(noteKinds,a)?a:'all',scope,c);
+  else if(r==='place'&&Object.hasOwn(places,a))body=placePage(a);
   else if(r==='journey')body=await journeys(a,b);
   else if(r==='view'&&a&&b)body=await journeys(null,a,b);
   else if(r==='art')body=artPage(a,b,c);
@@ -601,6 +691,7 @@ async function render(){
  }
  if(job!==serial)return;
  document.body.classList.toggle('reading',read);
+ document.body.classList.toggle('hide-tn',read&&notesHidden());
  main.innerHTML=body;
  main.removeAttribute('aria-busy');main.focus({preventScroll:true});
  window.scrollTo(0,0);
@@ -654,6 +745,11 @@ main.addEventListener('click',async e=>{
  const el=e.target.closest('button,a');if(!el)return;
  if(el.matches('button.fullimage')){openZoom(el.querySelector('img'));return}
  if(el.id==='retry'){render();return}
+ if(el.matches('.tn-toggle')){
+  stash('tn',notesHidden()?'show':'hide');
+  document.body.classList.toggle('hide-tn',notesHidden());
+  el.textContent=toggleText();return;
+ }
  if(el.hasAttribute('data-copy')){
   const quote=el.dataset.copy+'. '+site+' · '+t('Web edition','Edição digital')+' 1.0. '+new URL(el.dataset.link,location.href).href;
   try{await navigator.clipboard.writeText(quote);flash(t('Citation copied','Citação copiada'))}catch{prompt(t('Copy citation','Copiar citação'),quote)}
