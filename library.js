@@ -42,7 +42,7 @@ const explanations={
 const related={nimrud:['nimrud-steamer','nineveh','archaeology'],'nimrud-steamer':['nimrud','river-transport'],baghdad:['arrival','british-residency','tigris','nimrud-steamer'],shavarin:['farewell','hamadan'],hamadan:['shavarin','farewell'],sabians:['shuster','hawizah','baptism'],arrival:['baghdad','tigris','nimrud','nimrud-steamer'],farewell:['shavarin','hamadan','bushire']};
 const cache=new Map();
 function get(name){
- if(!cache.has(name)) cache.set(name,fetch(root+'data/'+name+'.json?v=26').then(r=>{if(!r.ok) throw Error(name);return r.json()}).catch(e=>{cache.delete(name);throw e}));
+ if(!cache.has(name)) cache.set(name,fetch(root+'data/'+name+'.json?v=27').then(r=>{if(!r.ok) throw Error(name);return r.json()}).catch(e=>{cache.delete(name);throw e}));
  return cache.get(name);
 }
 let chapters,records,terms,keys,places,serial=0,tracking=null;
@@ -61,7 +61,8 @@ function loadNotes(data,rows){
  }
  keys=keys.filter(k=>terms[k]);
 }
-const label=i=>{let [c,,kind,p]=records[i],h=chapters[c];return [books[h.book].short,vol(h.vol),h.name[pt],page(p),kind==='tn'?t('Translator’s note','Nota do tradutor'):kind==='n'?t('Author’s note','Nota do autor'):''].filter(Boolean).join(' · ')};
+const noteHeadings={n:t('Author’s note','Nota do autor'),tn:t('Translator’s note','Nota do tradutor'),ne:t('Editor’s note','Nota do editor')};
+const label=i=>{let [c,,kind,p]=records[i],h=chapters[c];return [books[h.book].short,vol(h.vol),h.name[pt],page(p),noteHeadings[kind]||''].filter(Boolean).join(' · ')};
 const site='The Historical Travel Archive';
 const namePage=s=>{document.title=s+' · '+site};
 function stash(key,val){try{if(val===undefined)return localStorage.getItem('hta-'+key);localStorage.setItem('hta-'+key,val)}catch{}}
@@ -360,7 +361,7 @@ async function search(s='',b='all',p){
 function inline(s,b){
  return esc(s).replace(/\[([^\n]+?)\]\{lang=([a-z]+)\}/g,'<span lang="$2">$1</span>').replace(/\*([^*\n]+)\*/g,'<i>$1</i>').replace(/\[\^([\w-]+)\]/g,(_,id)=>{
   let i=idMap.get(b+'/'+id);
-  return '<sup>'+action(link(i),(records[i][2]==='tn'?t('TN ','NT '):'')+(chapters[records[i][0]].numbers?.[id]??Number(id.match(/\d+$/)[0])),records[i][2]==='tn'?'fn tn':'fn')+'</sup>';
+  return '<sup>'+action(link(i),({tn:t('TN ','NT '),ne:t('Ed. ','NE ')}[records[i][2]]||'')+(chapters[records[i][0]].numbers?.[id]??Number(id.match(/\d+$/)[0])),records[i][2]==='tn'?'fn tn':'fn')+'</sup>';
  });
 }
 function format(s,b){
@@ -477,13 +478,13 @@ async function reader(b,id){
  const options=cs.map(k=>'<option value="'+link(chapters[k].start)+'"'+(k===c?' selected':'')+'>'+vol(chapters[k].vol)+' · '+chapters[k].name[pt]+'</option>').join('');
  for(let i=h.start;i<h.end;i++){
   const [,rid,kind]=records[i];
-  if(kind==='n'||kind==='tn')continue;
+  if(noteHeadings[kind])continue;
   items.push(i);
   gather(i);
  }
  const row=i=>{
-  const [,rid,kind,pg]=records[i],pair=data[rid],note=['n','tn'].includes(kind);
-  const heading=kind==='tn'?t('Translator’s note','Nota do tradutor'):t('Author’s note','Nota do autor');
+  const [,rid,kind,pg]=records[i],pair=data[rid],heading=noteHeadings[kind];
+  const note=!!heading;
   const arts=byRecord[i],e=episodes.find(x=>arts.includes(x[1]));
   arts.forEach(k=>subjectCounts[k]=(subjectCounts[k]||0)+1);
   const language=pt||!pair[0]?'pt-BR':'en';
@@ -496,7 +497,7 @@ async function reader(b,id){
   const destination=h.targets?.[rid];
   if(destination)textHTML+=action(destination,(destination.startsWith('#image/')?t('View image','Ver imagem'):t('Read chapter','Ler capítulo'))+' →','artlink');
   const original=h.scans?.[rid]||pg[0];
-  const citation=o.name+'. '+o.titles[0]+'. '+o.pub+', '+o.year+'. '+label(i)+' ['+rid+']'+(pt||!pair[0]?' · '+(o.credit||'Trad. '+translator):kind==='tn'?' · '+translator:'');
+  const citation=o.name+'. '+o.titles[0]+'. '+o.pub+', '+o.year+'. '+label(i)+' ['+rid+']'+(kind!=='ne'&&(pt||!pair[0])?' · '+(o.credit||'Trad. '+translator):kind==='tn'?' · '+translator:'');
   return '<article class="pass '+kind+(target===i?' selected':'')+'" id="'+rid+'">'+
    '<div class="loc">'+action(link(i),(page(pg)||(b==='nineveh'?'PDF '+original:'PT'))+' &nbsp; § '+(note?heading+' ':'')+(h.numbers?.[rid]??(b==='nineveh'?i-h.start+1:Number(rid.match(/\d+$/)?.[0]||1))))+
    (note?action(link(back[i]),'↩ '+t('Return to text','Voltar ao texto')):'')+
